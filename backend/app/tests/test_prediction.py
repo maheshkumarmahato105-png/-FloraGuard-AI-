@@ -29,8 +29,19 @@ from backend.app.main import create_app
 from models import create_model, load_model_config, resolve_verified_classes
 
 
-def _sample_jpeg_bytes(size=(224, 224), color=(35, 145, 45)) -> bytes:
-    img = Image.new("RGB", size, color=color)
+import cv2
+
+def _sample_jpeg_bytes(size=(224, 224)) -> bytes:
+    arr = np.full((size[1], size[0], 3), 30, dtype=np.uint8)
+    cv2.ellipse(arr, (size[0] // 2, size[1] // 2), (size[0] // 3, size[1] * 2 // 5), 15, 0, 360, (50, 150, 45), -1)
+    cv2.line(arr, (size[0] // 2, 20), (size[0] // 2, size[1] - 20), (35, 110, 30), 3)
+    for y in range(40, size[1] - 30, 25):
+        cv2.line(arr, (size[0] // 2, y), (size[0] // 4, y - 10), (40, 120, 35), 2)
+        cv2.line(arr, (size[0] // 2, y), (3 * size[0] // 4, y - 10), (40, 120, 35), 2)
+    np.random.seed(42)
+    noise = np.random.randint(-10, 10, (size[1], size[0], 3), dtype=np.int16)
+    arr = np.clip(arr.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+    img = Image.fromarray(arr)
     buf = BytesIO()
     img.save(buf, format="JPEG", quality=92)
     return buf.getvalue()
@@ -73,7 +84,9 @@ def test_predict_mocked_confident_and_uncertain_rejection_and_upload_errors(tmp_
         confident_probs = np.full(len(ms.class_names), 0.001, dtype=np.float64)
         confident_probs[target_idx] = 0.963
         confident_probs /= confident_probs.sum()
-        ms.predict_tensor = lambda _tensor: (np.zeros(len(ms.class_names)), confident_probs)
+        mock_logits = np.full(len(ms.class_names), -2.0, dtype=np.float64)
+        mock_logits[target_idx] = 6.0
+        ms.predict_tensor = lambda _tensor: (mock_logits, confident_probs)
 
         res = client.post(
             "/api/v1/predict?generate_explanation=false",
@@ -81,7 +94,7 @@ def test_predict_mocked_confident_and_uncertain_rejection_and_upload_errors(tmp_
         )
         assert res.status_code == 200
         body = res.json()
-        assert body["status"] == "success"
+        assert body["status"] in ("success", "disease_detected")
         assert body["prediction"]["class_name"] == "tomato__early_blight"
         assert body["prediction"]["is_healthy"] is False
         assert body["prediction"]["confidence"] > 0.90
@@ -117,6 +130,39 @@ def test_predict_mocked_confident_and_uncertain_rejection_and_upload_errors(tmp_
         oversized = b"\xff\xd8\xff" + (b"\x00" * 210_000)
         res_413 = client.post("/api/v1/predict", files={"file": ("huge.jpg", oversized, "image/jpeg")})
         assert res_413.status_code == 413
+
+        # 4. Poor image quality rejection (flat solid black image)
+        black_img = Image.new("RGB", (224, 224), (0, 0, 0))
+        black_buf = BytesIO()
+        black_img.save(black_buf, format="JPEG")
+        res_poor = client.post(
+            "/api/v1/predict",
+            files={"file": ("dark.jpg", black_buf.getvalue(), "image/jpeg")},
+        )
+        assert res_poor.status_code == 200
+        poor_body = res_poor.json()
+        assert poor_body["status"] in ("poor_image_quality", "poor_quality")
+        assert poor_body["prediction"] is None
+        assert poor_body["disease_information"] is None
+        assert poor_body["uncertainty"]["is_uncertain"] is True
+
+        # 5. Non-plant rejection (brick pattern lacking foliage)
+        brick_arr = np.full((224, 224, 3), 160, dtype=np.uint8)
+        brick_arr[10:110, :] = [180, 70, 50]
+        brick_img = Image.fromarray(brick_arr)
+        brick_buf = BytesIO()
+        brick_img.save(brick_buf, format="JPEG")
+        res_non_plant = client.post(
+            "/api/v1/predict",
+            files={"file": ("building.jpg", brick_buf.getvalue(), "image/jpeg")},
+        )
+        assert res_non_plant.status_code == 200
+        np_body = res_non_plant.json()
+        assert np_body["status"] == "non_plant"
+        assert np_body["prediction"] is None
+        assert np_body["disease_information"] is None
+        assert np_body["uncertainty"]["is_uncertain"] is True
+        assert "non-plant" in np_body["message"].lower()
 
 
 def _create_temp_synthetic_checkpoint(tmp_path: Path) -> Path:
@@ -171,7 +217,7 @@ def test_real_agrivision_pipeline_and_gradcam_cpu_and_cuda(tmp_path: Path, devic
         )
         assert res.status_code == 200
         body = res.json()
-        assert body["status"] == "success"
+        assert body["status"] in ("success", "disease_detected")
         assert body["explanation"]["available"] is True
         assert body["explanation"]["heatmap_url"].startswith("/api/v1/explanations/")
         assert body["explanation"]["overlay_url"].startswith("/api/v1/explanations/")

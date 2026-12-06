@@ -1,0 +1,29 @@
+original_label,canonical_class,category_code,category_name,sample_count,pct_of_dataset,rationale
+Apple Scab Leaf,apple__apple_scab,A,Category A — Strong / Exact Mapping,93,3.64,Exact botanical and pathogen match (Venturia inaequalis).
+Bell_pepper leaf spot,pepper_bell__bacterial_spot,A,Category A — Strong / Exact Mapping,71,2.78,Direct pathogen match (Xanthomonas campestris pv. vesicatoria).
+Corn Gray leaf spot,corn__cercospora_gray_leaf_spot,A,Category A — Strong / Exact Mapping,66,2.58,Direct match to Cercospora zeae-maydis lesions.
+Corn rust leaf,corn__common_rust,A,Category A — Strong / Exact Mapping,116,4.54,Direct match to Puccinia sorghi rust pustules.
+grape leaf black rot,grape__black_rot,A,Category A — Strong / Exact Mapping,64,2.51,Direct match to Guignardia bidwellii black rot lesions.
+Potato leaf early blight,potato__early_blight,A,Category A — Strong / Exact Mapping,113,4.42,Direct match to Alternaria solani target-pattern lesions.
+Potato leaf late blight,potato__late_blight,A,Category A — Strong / Exact Mapping,102,3.99,Direct match to Phytophthora infestans late blight lesions.
+Squash Powdery mildew leaf,squash__powdery_mildew,A,Category A — Strong / Exact Mapping,130,5.09,Direct match to Podosphaera xanthii powdery fungal growth.
+Tomato Early blight leaf,tomato__early_blight,A,Category A — Strong / Exact Mapping,86,3.37,Direct match to Alternaria solani concentric leaf spots.
+Tomato leaf bacterial spot,tomato__bacterial_spot,A,Category A — Strong / Exact Mapping,110,4.31,Direct match to Xanthomonas perforans/vesicatoria spots.
+Tomato leaf late blight,tomato__late_blight,A,Category A — Strong / Exact Mapping,110,4.31,Direct match to Phytophthora infestans water-soaked lesions.
+Tomato leaf mosaic virus,tomato__tomato_mosaic_virus,A,Category A — Strong / Exact Mapping,54,2.11,Direct match to viral mosaic patterning (ToMV).
+Tomato leaf yellow virus,tomato__tomato_yellow_leaf_curl_virus,A,Category A — Strong / Exact Mapping,75,2.94,Direct match to Tomato Yellow Leaf Curl Begomovirus (TYLCV).
+Tomato mold leaf,tomato__leaf_mold,A,Category A — Strong / Exact Mapping,90,3.52,Direct match to Passalora fulva olive-green mold.
+Tomato Septoria leaf spot,tomato__septoria_leaf_spot,A,Category A — Strong / Exact Mapping,148,5.79,Direct match to Septoria lycopersici circular spots with dark borders.
+Tomato two spotted spider mites leaf,tomato__spider_mites_two_spotted,A,Category A — Strong / Exact Mapping,2,0.08,Direct match to Tetranychus urticae feeding damage (very low support).
+Corn leaf blight,corn__northern_leaf_blight,B,Category B — Broad / Ambiguous Mapping,190,7.44,"Broad label; wild corn blights include Northern (Exserohilum turcicum), Southern (Bipolaris maydis), and Anthracnose blights."
+Apple rust leaf,apple__cedar_apple_rust,C,Category C — Taxonomic Discrepancy,88,3.45,PlantDoc gathered in India/Asia; North American Cedar Apple Rust (Gymnosporangium juniperi-virginianae) requires Juniperus virginiana. Indian rust is typically Japanese apple rust (Gymnosporangium yamadae).
+Apple leaf,apple__healthy,D,Category D — Species-only -> Healthy Assumption,91,3.56,"Species-only label; outdoor field leaf assumed healthy but frequently carries insect damage, dust, or abiotic spots."
+Bell_pepper leaf,pepper_bell__healthy,D,Category D — Species-only -> Healthy Assumption,61,2.39,Species-only label assumed healthy.
+Blueberry leaf,blueberry__healthy,D,Category D — Species-only -> Healthy Assumption,114,4.46,Species-only label assumed healthy.
+Cherry leaf,cherry__healthy,D,Category D — Species-only -> Healthy Assumption,57,2.23,Species-only label assumed healthy.
+grape leaf,grape__healthy,D,Category D — Species-only -> Healthy Assumption,69,2.7,Species-only label assumed healthy.
+Peach leaf,peach__healthy,D,Category D — Species-only -> Healthy Assumption,111,4.35,Species-only label assumed healthy.
+Raspberry leaf,raspberry__healthy,D,Category D — Species-only -> Healthy Assumption,119,4.66,Species-only label assumed healthy.
+Soyabean leaf,soybean__healthy,D,Category D — Species-only -> Healthy Assumption,65,2.55,Species-only label assumed healthy (original spelling: Soyabean).
+Strawberry leaf,strawberry__healthy,D,Category D — Species-only -> Healthy Assumption,96,3.76,Species-only label assumed healthy.
+Tomato leaf,tomato__healthy,D,Category D — Species-only -> Healthy Assumption,63,2.47,Species-only label assumed healthy.

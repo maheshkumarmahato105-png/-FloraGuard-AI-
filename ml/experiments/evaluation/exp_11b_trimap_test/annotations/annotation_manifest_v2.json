@@ -1,0 +1,64 @@
+{
+  "manifest_version": "2.0",
+  "experiment_id": "Exp-11C",
+  "phase": "Gate_2C1_Annotation_Correction",
+  "created_at_utc": "2026-11-22T06:05:00Z",
+  "files": {
+    "annotation_manifest.json": {
+      "size_bytes": 1630,
+      "sha256": "8ba9fbe64a4ac0d4542f2ad730db973fc946683227c440e6160e4350352e2b4c"
+    },
+    "annotation_metadata.json": {
+      "size_bytes": 4229,
+      "sha256": "75c480d1115429a078ddde55e0a15d212101b9255084d60586c95b6534ddaf3c"
+    },
+    "sample_01_annotation_preview.png": {
+      "size_bytes": 1232172,
+      "sha256": "2f4830f22c385257fc9a9de6bb225d2eeb918e200e80ad1477bff4a3fe694e2c"
+    },
+    "sample_01_annotation_preview_v2.png": {
+      "size_bytes": 1211826,
+      "sha256": "115876bde2e815240f08a8d8245e60f81d41c28de8c4bf98e1749011af8c52a6"
+    },
+    "sample_01_background_core.png": {
+      "size_bytes": 28963,
+      "sha256": "e1c91f0b9f8b7656422e95d0519a147e2092faa1acb6594c21eea9a5fa2731cd"
+    },
+    "sample_01_background_core_v2.png": {
+      "size_bytes": 27246,
+      "sha256": "9db35681075b6cf79c3f836c524a8e36ee9d6d6f25a72fa7a3c99182a844594c"
+    },
+    "sample_02_annotation_preview.png": {
+      "size_bytes": 788332,
+      "sha256": "8f530ebca95191ddd5b8e520e995c6a87e71c81f506347004f620b1a243c9b20"
+    },
+    "sample_02_annotation_preview_v2.png": {
+      "size_bytes": 785571,
+      "sha256": "c53111c8a2238ce3e8acffe8686ce6c31aaebdd25e4386351be96fe6a7dda427"
+    },
+    "sample_02_background_core.png": {
+      "size_bytes": 911,
+      "sha256": "6cab7e7b069a76278e9e9e3bc5a393adabbb9342a1224da684936640a69c945e"
+    },
+    "sample_02_background_core_v2.png": {
+      "size_bytes": 725,
+      "sha256": "eaea42b7c11ad5f071fd3d563cd6f9f9214e698fd59c332f235820a24c4a2cd2"
+    },
+    "sample_03_annotation_preview.png": {
+      "size_bytes": 638349,
+      "sha256": "bca4deb51b07cb9423118b32dc9f98823aec0ec1dfaa8aeb0cde2d600276b255"
+    },
+    "sample_03_background_core.png": {
+      "size_bytes": 1893,
+      "sha256": "19726a7425e363743f7e5eb9b041980f4ffa21aaeb6dba9f223db2186fa243ba"
+    },
+    "sample_03_lesion_core.png": {
+      "size_bytes": 2728,
+      "sha256": "54f38b94b3ae3eaeb71eaee55bc7d8db383321bc7a8e4f02ff1be8912bd69993"
+    },
+    "sample_03_lesion_penumbra.png": {
+      "size_bytes": 3446,
+      "sha256": "ce34724f7a55008d502bafcb82af3128f9d2eeac38d22a10bfb5ac465ae1344a"
+    }
+  }
+}

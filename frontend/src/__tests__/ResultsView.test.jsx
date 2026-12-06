@@ -234,4 +234,19 @@ describe('Results page — accepted vs uncertain predictions & XAI disclaimers (
     expect(screen.getByText('Brown-to-black circular spots showing concentric target rings.')).toBeInTheDocument();
     expect(screen.getByText('Remove severely infected lower leaves promptly.')).toBeInTheDocument();
   });
+
+  it('displays clear service error and does NOT fabricate Tomato Early Blight when history record lookup fails', async () => {
+    historyService.getHistoryRecord.mockRejectedValue(
+      new Error("We couldn't analyze this image because the diagnosis service is unavailable. Please try again.")
+    );
+
+    renderResultsWithState('FLORA-DIAG-999999', null);
+
+    expect(
+      await screen.findByText("We couldn't analyze this image because the diagnosis service is unavailable. Please try again.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Tomato — Early Blight')).not.toBeInTheDocument();
+    expect(screen.queryByText('Disease Detected')).not.toBeInTheDocument();
+    expect(screen.queryByText('Healthy Plant')).not.toBeInTheDocument();
+  });
 });

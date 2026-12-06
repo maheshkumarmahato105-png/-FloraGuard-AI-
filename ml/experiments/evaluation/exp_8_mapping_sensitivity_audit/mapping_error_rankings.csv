@@ -1,0 +1,29 @@
+plantdoc_original_label,canonical_class,category_code,category_name,sample_count,correct_count,error_count,error_rate,pct_of_total_errors,top_erroneous_prediction,uncertainty_rationale
+Corn leaf blight,corn__northern_leaf_blight,B,Category B — Broad / Ambiguous Mapping,190,33,157,0.8263,6.77,corn__cercospora_gray_leaf_spot,"Broad label; wild corn blights include Northern (Exserohilum turcicum), Southern (Bipolaris maydis), and Anthracnose blights."
+Tomato Septoria leaf spot,tomato__septoria_leaf_spot,A,Category A — Strong / Exact Mapping,148,3,145,0.9797,6.26,tomato__early_blight,Direct match to Septoria lycopersici circular spots with dark borders.
+Raspberry leaf,raspberry__healthy,D,Category D — Species-only -> Healthy Assumption,119,0,119,1.0,5.13,blueberry__healthy,Species-only label assumed healthy.
+Squash Powdery mildew leaf,squash__powdery_mildew,A,Category A — Strong / Exact Mapping,130,21,109,0.8385,4.7,tomato__early_blight,Direct match to Podosphaera xanthii powdery fungal growth.
+Corn rust leaf,corn__common_rust,A,Category A — Strong / Exact Mapping,116,7,109,0.9397,4.7,corn__cercospora_gray_leaf_spot,Direct match to Puccinia sorghi rust pustules.
+Peach leaf,peach__healthy,D,Category D — Species-only -> Healthy Assumption,111,3,108,0.973,4.66,peach__bacterial_spot,Species-only label assumed healthy.
+Potato leaf early blight,potato__early_blight,A,Category A — Strong / Exact Mapping,113,7,106,0.9381,4.57,tomato__late_blight,Direct match to Alternaria solani target-pattern lesions.
+Blueberry leaf,blueberry__healthy,D,Category D — Species-only -> Healthy Assumption,114,10,104,0.9123,4.49,strawberry__leaf_scorch,Species-only label assumed healthy.
+Tomato leaf bacterial spot,tomato__bacterial_spot,A,Category A — Strong / Exact Mapping,110,6,104,0.9455,4.49,strawberry__leaf_scorch,Direct match to Xanthomonas perforans/vesicatoria spots.
+Potato leaf late blight,potato__late_blight,A,Category A — Strong / Exact Mapping,102,1,101,0.9902,4.36,tomato__late_blight,Direct match to Phytophthora infestans late blight lesions.
+Strawberry leaf,strawberry__healthy,D,Category D — Species-only -> Healthy Assumption,96,0,96,1.0,4.14,blueberry__healthy,Species-only label assumed healthy.
+Tomato mold leaf,tomato__leaf_mold,A,Category A — Strong / Exact Mapping,90,2,88,0.9778,3.8,tomato__late_blight,Direct match to Passalora fulva olive-green mold.
+Apple Scab Leaf,apple__apple_scab,A,Category A — Strong / Exact Mapping,93,7,86,0.9247,3.71,tomato__late_blight,Exact botanical and pathogen match (Venturia inaequalis).
+Apple leaf,apple__healthy,D,Category D — Species-only -> Healthy Assumption,91,7,84,0.9231,3.62,soybean__healthy,"Species-only label; outdoor field leaf assumed healthy but frequently carries insect damage, dust, or abiotic spots."
+Apple rust leaf,apple__cedar_apple_rust,C,Category C — Taxonomic Discrepancy,88,4,84,0.9545,3.62,corn__cercospora_gray_leaf_spot,PlantDoc gathered in India/Asia; North American Cedar Apple Rust (Gymnosporangium juniperi-virginianae) requires Juniperus virginiana. Indian rust is typically Japanese apple rust (Gymnosporangium yamadae).
+Tomato leaf yellow virus,tomato__tomato_yellow_leaf_curl_virus,A,Category A — Strong / Exact Mapping,75,1,74,0.9867,3.19,tomato__early_blight,Direct match to Tomato Yellow Leaf Curl Begomovirus (TYLCV).
+Bell_pepper leaf spot,pepper_bell__bacterial_spot,A,Category A — Strong / Exact Mapping,71,6,65,0.9155,2.8,peach__bacterial_spot,Direct pathogen match (Xanthomonas campestris pv. vesicatoria).
+grape leaf,grape__healthy,D,Category D — Species-only -> Healthy Assumption,69,5,64,0.9275,2.76,tomato__late_blight,Species-only label assumed healthy.
+Soyabean leaf,soybean__healthy,D,Category D — Species-only -> Healthy Assumption,65,1,64,0.9846,2.76,tomato__late_blight,Species-only label assumed healthy (original spelling: Soyabean).
+Tomato leaf,tomato__healthy,D,Category D — Species-only -> Healthy Assumption,63,0,63,1.0,2.72,tomato__late_blight,Species-only label assumed healthy.
+Tomato leaf late blight,tomato__late_blight,A,Category A — Strong / Exact Mapping,110,48,62,0.5636,2.67,tomato__early_blight,Direct match to Phytophthora infestans water-soaked lesions.
+grape leaf black rot,grape__black_rot,A,Category A — Strong / Exact Mapping,64,3,61,0.9531,2.63,peach__bacterial_spot,Direct match to Guignardia bidwellii black rot lesions.
+Tomato Early blight leaf,tomato__early_blight,A,Category A — Strong / Exact Mapping,86,27,59,0.686,2.55,tomato__late_blight,Direct match to Alternaria solani concentric leaf spots.
+Bell_pepper leaf,pepper_bell__healthy,D,Category D — Species-only -> Healthy Assumption,61,2,59,0.9672,2.55,tomato__late_blight,Species-only label assumed healthy.
+Cherry leaf,cherry__healthy,D,Category D — Species-only -> Healthy Assumption,57,0,57,1.0,2.46,strawberry__leaf_scorch,Species-only label assumed healthy.
+Tomato leaf mosaic virus,tomato__tomato_mosaic_virus,A,Category A — Strong / Exact Mapping,54,0,54,1.0,2.33,tomato__late_blight,Direct match to viral mosaic patterning (ToMV).
+Corn Gray leaf spot,corn__cercospora_gray_leaf_spot,A,Category A — Strong / Exact Mapping,66,32,34,0.5152,1.47,strawberry__leaf_scorch,Direct match to Cercospora zeae-maydis lesions.
+Tomato two spotted spider mites leaf,tomato__spider_mites_two_spotted,A,Category A — Strong / Exact Mapping,2,0,2,1.0,0.09,tomato__late_blight,Direct match to Tetranychus urticae feeding damage (very low support).

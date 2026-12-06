@@ -1,0 +1,425 @@
+[
+  {
+    "sample_id": "sample_01_healthy_green",
+    "sample_name": "Apple Leaf (Single Green Leaf)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Apple leaf/20180511_090912-14gtw8a-e1526047952754.jpg",
+    "native_dimensions": {
+      "width": 2988,
+      "height": 5312
+    },
+    "working_dimensions": {
+      "width": 288,
+      "height": 512,
+      "scale": 0.0963855421686747
+    },
+    "conditions": {
+      "C0": {
+        "condition": "C0_FROZEN_BASELINE",
+        "formal_tag": "FROZEN_STAGE1B_BASELINE",
+        "status": "COMPLETED",
+        "metrics": {
+          "fg_area": 54238,
+          "coverage_pct": 36.78,
+          "num_components": 1,
+          "largest_area": 54238,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            129.52,
+            210.16
+          ],
+          "centroid_dist_norm": 0.0818,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "metrics_baseline": {
+          "fg_area": 50723,
+          "coverage_pct": 34.4,
+          "num_components": 2,
+          "largest_area": 42178,
+          "lcc_ratio": 0.8315,
+          "centroid": [
+            138.33,
+            243.52
+          ],
+          "centroid_dist_norm": 0.0233,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 2
+        },
+        "metrics_cleaned": {
+          "fg_area": 54238,
+          "coverage_pct": 36.78,
+          "num_components": 1,
+          "largest_area": 54238,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            129.52,
+            210.16
+          ],
+          "centroid_dist_norm": 0.0818,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "provenance": "ml/experiments/evaluation/exp_11_dry_run_test/dry_run_summary.json"
+      },
+      "C1": {
+        "condition": "C1_AUTONOMOUS_CANDIDATE",
+        "formal_tag": "AUTONOMOUS_CANDIDATE",
+        "status": "COMPLETED",
+        "execution_time_sec": 0.6119,
+        "evaluation_metrics": {
+          "coverage": 0.7292,
+          "par": 0.0009,
+          "sb_fpr": 0.0,
+          "sb_fpr_leakage_pixels": 0,
+          "sb_fpr_total_pixels": 165000
+        },
+        "topology_metrics_native": {
+          "fg_area": 11574479,
+          "coverage_pct": 72.9227,
+          "num_components": 2,
+          "largest_area": 11465765,
+          "lcc_ratio": 0.9906,
+          "centroid": [
+            1311.55,
+            2281.5
+          ],
+          "centroid_dist_norm": 0.0684,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 2
+        },
+        "hole_infilling_diagnostics": {
+          "lcc_area": 105942,
+          "num_holes_detected": 1,
+          "num_holes_qualifying": 1,
+          "num_holes_infilled": 1,
+          "detected_hole_areas_list": [
+            559
+          ],
+          "qualifying_hole_areas_list": [
+            559
+          ],
+          "infilled_pixels_sum": 559,
+          "infilled_to_lcc_ratio": 0.0053,
+          "border_bg_excluded": 6,
+          "empty_lcc_flag": false
+        },
+        "noise_cleanup_diagnostics": {
+          "initial_fg_pixels": 107513,
+          "removed_noise_components": 0,
+          "removed_noise_pixels": 0,
+          "preserved_substantial_secondary": 1,
+          "final_fg_pixels": 107513
+        },
+        "structural_screening": {
+          "passed": true,
+          "message": "PASS",
+          "flags": [
+            "FLAG_SUBSTANTIAL_SECONDARY_COMPONENTS"
+          ]
+        },
+        "artifacts": {
+          "trimap": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_trimap.png",
+          "raw_cut_mask": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_raw_cut_mask.png",
+          "cleaned_mask": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_cleaned_mask.png",
+          "overlay": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_overlay.png",
+          "suppressed": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_suppressed.png",
+          "comparison_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c1_comparison_tile.png"
+        }
+      },
+      "C2": {
+        "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+        "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+        "status": "HALTED",
+        "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+        "c2_diagnostics": {
+          "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+          "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+          "native_seed_pixels": 165000,
+          "working_seed_pixels": 0,
+          "canvas_percentage": 0.0,
+          "num_components": 0,
+          "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+          "overlap_native_pixels": 165000
+        },
+        "artifacts": {
+          "seed_audit_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_01_healthy_green_c2_seed_audit.png"
+        }
+      }
+    }
+  },
+  {
+    "sample_id": "sample_02_yellow_brown_lesions",
+    "sample_name": "Corn Rust Leaf (Brown/Yellow Pustules)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Corn rust leaf/0796.39maizerust.jpg",
+    "native_dimensions": {
+      "width": 432,
+      "height": 287
+    },
+    "working_dimensions": {
+      "width": 512,
+      "height": 340,
+      "scale": 1.1851851851851851
+    },
+    "conditions": {
+      "C0": {
+        "condition": "C0_FROZEN_BASELINE",
+        "formal_tag": "FROZEN_STAGE1B_BASELINE",
+        "status": "COMPLETED",
+        "metrics": {
+          "fg_area": 75391,
+          "coverage_pct": 43.31,
+          "num_components": 1,
+          "largest_area": 75391,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            249.73,
+            167.12
+          ],
+          "centroid_dist_norm": 0.0112,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "metrics_baseline": {
+          "fg_area": 86728,
+          "coverage_pct": 49.82,
+          "num_components": 6,
+          "largest_area": 86613,
+          "lcc_ratio": 0.9987,
+          "centroid": [
+            261.62,
+            165.32
+          ],
+          "centroid_dist_norm": 0.0119,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "metrics_cleaned": {
+          "fg_area": 75391,
+          "coverage_pct": 43.31,
+          "num_components": 1,
+          "largest_area": 75391,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            249.73,
+            167.12
+          ],
+          "centroid_dist_norm": 0.0112,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "provenance": "ml/experiments/evaluation/exp_11_dry_run_test/dry_run_summary.json"
+      },
+      "C1": {
+        "condition": "C1_AUTONOMOUS_CANDIDATE",
+        "formal_tag": "AUTONOMOUS_CANDIDATE",
+        "status": "HALTED",
+        "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+        "diagnostics": {
+          "condition": "C1_AUTONOMOUS_CANDIDATE",
+          "status": "HALTED",
+          "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+          "background_diagnostics": {
+            "condition": "C1_AUTONOMOUS_CANDIDATE",
+            "border_frame_pixels": 33320,
+            "border_foliage_pixels": 15133,
+            "border_foliage_ratio": 0.4542,
+            "tier_classification": "Tier 3 (> 15%)",
+            "candidate_bg_pixels": 0,
+            "canvas_percentage": 0.0,
+            "num_components": 0,
+            "largest_component_area": 0,
+            "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+            "purity_disclaimer": "Candidate background seeds are unverified screening heuristics. No claim of ground-truth non-plant purity is made without anatomical validation."
+          },
+          "foreground_diagnostics": {
+            "strategy": "PRIMARY_MORPHOLOGICAL_EROSION",
+            "c_max_area": 38562,
+            "primary_eroded_area": 22006,
+            "fallback_applied": false,
+            "final_seed_pixels": 22006,
+            "halt_code": null
+          }
+        },
+        "artifacts": {
+          "border_audit_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_02_yellow_brown_lesions_c1_border_audit.png"
+        }
+      },
+      "C2": {
+        "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+        "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+        "status": "HALTED",
+        "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+        "c2_diagnostics": {
+          "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+          "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+          "native_seed_pixels": 200,
+          "working_seed_pixels": 0,
+          "canvas_percentage": 0.0,
+          "num_components": 0,
+          "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+          "overlap_native_pixels": 200
+        },
+        "artifacts": {
+          "seed_audit_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_02_yellow_brown_lesions_c2_seed_audit.png"
+        },
+        "exploratory_uncoupled_run": {
+          "status": "COMPLETED_EXPLORATORY",
+          "structural_screening": {
+            "passed": false,
+            "message": "COVERAGE_TOO_HIGH (>80.0%)",
+            "flags": []
+          },
+          "evaluation_metrics": {
+            "coverage": 0.9692,
+            "par": 0.0089,
+            "sb_fpr": 0.0,
+            "sb_fpr_leakage_pixels": 0,
+            "sb_fpr_total_pixels": 200
+          },
+          "artifacts": {
+            "exploratory_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_02_yellow_brown_lesions_c2_exploratory_tile.png",
+            "exploratory_suppressed": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_02_yellow_brown_lesions_c2_exploratory_suppressed.png"
+          }
+        }
+      }
+    }
+  },
+  {
+    "sample_id": "sample_03_difficult_field_image",
+    "sample_name": "Tomato Late Blight (Complex Field Foliage)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Tomato leaf late blight/110822-206-Tomato-blight.jpg",
+    "native_dimensions": {
+      "width": 750,
+      "height": 499
+    },
+    "working_dimensions": {
+      "width": 512,
+      "height": 341,
+      "scale": 0.6826666666666666
+    },
+    "conditions": {
+      "C0": {
+        "condition": "C0_FROZEN_BASELINE",
+        "formal_tag": "FROZEN_STAGE1B_BASELINE",
+        "status": "COMPLETED",
+        "metrics": {
+          "fg_area": 55492,
+          "coverage_pct": 31.78,
+          "num_components": 1,
+          "largest_area": 55492,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            307.13,
+            141.28
+          ],
+          "centroid_dist_norm": 0.0957,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "metrics_baseline": {
+          "fg_area": 75204,
+          "coverage_pct": 43.07,
+          "num_components": 3,
+          "largest_area": 75202,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            282.0,
+            156.77
+          ],
+          "centroid_dist_norm": 0.0478,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "metrics_cleaned": {
+          "fg_area": 55492,
+          "coverage_pct": 31.78,
+          "num_components": 1,
+          "largest_area": 55492,
+          "lcc_ratio": 1.0,
+          "centroid": [
+            307.13,
+            141.28
+          ],
+          "centroid_dist_norm": 0.0957,
+          "num_holes": 0,
+          "hole_area_sum": 0,
+          "hole_ratio": 0.0,
+          "components_ge_100": 1
+        },
+        "provenance": "ml/experiments/evaluation/exp_11_dry_run_test/dry_run_summary.json"
+      },
+      "C1": {
+        "condition": "C1_AUTONOMOUS_CANDIDATE",
+        "formal_tag": "AUTONOMOUS_CANDIDATE",
+        "status": "HALTED",
+        "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+        "diagnostics": {
+          "condition": "C1_AUTONOMOUS_CANDIDATE",
+          "status": "HALTED",
+          "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+          "background_diagnostics": {
+            "condition": "C1_AUTONOMOUS_CANDIDATE",
+            "border_frame_pixels": 33372,
+            "border_foliage_pixels": 21069,
+            "border_foliage_ratio": 0.6313,
+            "tier_classification": "Tier 3 (> 15%)",
+            "candidate_bg_pixels": 0,
+            "canvas_percentage": 0.0,
+            "num_components": 0,
+            "largest_component_area": 0,
+            "halt_code": "TRIMAP_SAFE_BG_UNAVAILABLE",
+            "purity_disclaimer": "Candidate background seeds are unverified screening heuristics. No claim of ground-truth non-plant purity is made without anatomical validation."
+          },
+          "foreground_diagnostics": {
+            "strategy": "PRIMARY_MORPHOLOGICAL_EROSION",
+            "c_max_area": 11257,
+            "primary_eroded_area": 5149,
+            "fallback_applied": false,
+            "final_seed_pixels": 5149,
+            "halt_code": null
+          }
+        },
+        "artifacts": {
+          "border_audit_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_03_difficult_field_image_c1_border_audit.png"
+        }
+      },
+      "C2": {
+        "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+        "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+        "status": "HALTED",
+        "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+        "c2_diagnostics": {
+          "condition": "C2_HUMAN_ASSISTED_DIAGNOSTIC",
+          "formal_tag": "HUMAN_ASSISTED_DIAGNOSTIC",
+          "native_seed_pixels": 7371,
+          "working_seed_pixels": 0,
+          "canvas_percentage": 0.0,
+          "num_components": 0,
+          "halt_code": "EVALUATION_INVALID_SEED_CONTAMINATION",
+          "overlap_native_pixels": 3729
+        },
+        "artifacts": {
+          "seed_audit_tile": "ml/experiments/evaluation/exp_11c_foliage_aware_trimap/outputs\\sample_03_difficult_field_image_c2_seed_audit.png"
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "experiment_id": "exp_10_controlled_visual_input_sensitivity",
+  "description": "Controlled visual input sensitivity investigation on frozen PlantDoc benchmark",
+  "timestamp_utc": "2026-11-21T19:27:39.607429+00:00",
+  "seed": 42,
+  "device": "cpu",
+  "batch_size": 32,
+  "total_images": 2554,
+  "total_conditions": 13,
+  "reference_control_id": "C13_raw_standard_control",
+  "historical_baseline_id": "C01_baseline_historical",
+  "bootstrap_rounds": 1000,
+  "duration_seconds": 1507.9,
+  "artifacts_generated": [
+    "experiment_config.json",
+    "transformation_manifest.csv",
+    "condition_metrics.csv",
+    "prediction_stability_vs_raw_control.csv",
+    "prediction_stability_vs_historical_baseline.csv",
+    "category_breakdown_metrics.csv",
+    "per_class_metrics.csv",
+    "paired_prediction_comparison.csv",
+    "paired_statistical_tests.json",
+    "experiment_report.md"
+  ]
+}

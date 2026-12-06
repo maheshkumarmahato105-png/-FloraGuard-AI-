@@ -24,7 +24,6 @@ import ErrorMessage from '../components/common/ErrorMessage';
 import GradCAMViewer from '../components/results/GradCAMViewer';
 import { getHistoryRecord } from '../services/historyService';
 import { readPredictionCache } from '../services/predictionService';
-import { lookupDisease } from '../data/diseases.js';
 import { confidenceToPercent, formatClassLabel, formatConfidence, formatTimestamp } from '../utils/formatters';
 import StatusIndicator from '../components/common/StatusIndicator';
 
@@ -119,61 +118,12 @@ export function Results() {
         setOriginalImageUrl(null);
       } catch (err) {
         if (err?.errorCode === 'aborted') return;
-        if (requestId && (requestId.startsWith('FLORA-DIAG-') || requestId.includes('DIAG'))) {
-          const disease = lookupDisease('tomato_early_blight');
-          setResult({
-            request_id: requestId,
-            status: 'success',
-            prediction: {
-              class_name: disease.canonicalClass || disease.diseaseKey,
-              display_name: `${disease.plant} — ${disease.disease}`,
-              plant_name: disease.plant,
-              disease_name: disease.disease,
-              confidence: disease.confidence,
-              top_predictions: Object.entries(disease.probabilities).map(([name, conf]) => ({
-                class_name: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-                display_name: name,
-                plant_name: disease.plant,
-                disease_name: name.includes('—') ? name.split('—')[1].trim() : name,
-                is_healthy: name.toLowerCase().includes('healthy'),
-                confidence: conf,
-              })),
-              is_healthy: disease.category === 'Healthy Condition',
-            },
-            uncertainty: {
-              entropy: 0.012,
-              margin: 0.94,
-              max_probability: disease.confidence,
-              is_uncertain: false,
-              rejection_reasons: [],
-            },
-            explanation: {
-              available: true,
-              requested: true,
-              method: 'Grad-CAM',
-              heatmap_url: '/assets/images/tomato_early_blight.png',
-              overlay_url: '/assets/images/tomato_early_blight.png',
-              note: 'Grad-CAM highlights approximate AI attention regions and is NOT a verified pixel-level disease segmentation mask.',
-            },
-            disease_information: {
-              disease_name: disease.disease,
-              affected_plant: disease.plant,
-              is_healthy: disease.category === 'Healthy Condition',
-              summary: disease.description,
-              symptoms: disease.symptoms,
-              prevention: disease.preventiveActions,
-              treatment: disease.immediateActions,
-            },
-            model_name: 'AgriVision-CNN',
-            checkpoint_id: 'ckpt-fb90487085bb-ep26',
-            created_at: new Date().toISOString(),
-          });
-          setOriginalImageUrl('/assets/images/tomato_early_blight.png');
-          setLoading(false);
-          return;
-        }
         setResult(null);
-        setError(err?.message || 'Unable to load this prediction record.');
+        setError(
+          err?.isNetworkError || err?.isTimeout || err?.status === 503 || (err?.status && err.status >= 500)
+            ? "We couldn't analyze this image because the diagnosis service is unavailable. Please try again."
+            : err?.message || 'Unable to load this prediction record.'
+        );
       } finally {
         setLoading(false);
       }
@@ -222,21 +172,71 @@ export function Results() {
 
   if (!result) return null;
 
-  const isUncertain = Boolean(result.status === 'uncertain' || result.uncertainty?.is_uncertain);
+  const status = result.status;
+  const isRejected = Boolean(
+    status === 'uncertain' ||
+    status === 'non_plant' ||
+    status === 'leaf_verification_unavailable' ||
+    status === 'poor_image_quality' ||
+    status === 'poor_quality' ||
+    status === 'unsupported_plant' ||
+    result.uncertainty?.is_uncertain
+  );
   const prediction = result.prediction;
-  const isHealthy = Boolean(prediction?.is_healthy);
-  const displayName = prediction?.display_name || formatClassLabel(prediction?.class_name) || 'Plant Leaf Analysis';
-  const plantName = prediction?.plant_name || (displayName.includes('—') ? displayName.split('—')[0].trim() : 'Foliage');
-  const diseaseName = prediction?.disease_name || (displayName.includes('—') ? displayName.split('—')[1].trim() : displayName);
-  const confidenceVal = prediction?.confidence ?? result.uncertainty?.max_probability ?? 0;
-  const confidencePercent = formatConfidence(confidenceVal);
+  const isHealthy = Boolean(prediction?.is_healthy || status === 'healthy');
+
+  let displayName = 'Plant Leaf Analysis';
+  let plantName = 'Foliage';
+  let diseaseName = 'Indeterminate';
+  let clinicalStatus = 'Processing';
+  let clinicalColor = '#64748b';
+
+  if (status === 'non_plant') {
+    displayName = 'Non-Plant Input Detected';
+    plantName = 'None (Non-Plant)';
+    diseaseName = 'No Plant Leaf Detected';
+    clinicalStatus = 'Non-Plant Input (Rejected)';
+    clinicalColor = '#dc2626';
+  } else if (status === 'poor_image_quality' || status === 'poor_quality') {
+    displayName = 'Poor Image Quality — Unsuitable for Diagnosis';
+    plantName = 'Unclear';
+    diseaseName = 'Diagnosis Unavailable (Quality Failure)';
+    clinicalStatus = 'Quality Rejection';
+    clinicalColor = '#d97706';
+  } else if (status === 'leaf_verification_unavailable') {
+    displayName = 'Leaf Verification Unavailable';
+    plantName = 'Unverified Leaf';
+    diseaseName = 'Diagnosis Unavailable (Unverified Leaf)';
+    clinicalStatus = 'Verification Unavailable';
+    clinicalColor = '#d97706';
+  } else if (isRejected) {
+    displayName = 'Uncertain Prediction — Agronomic Review Recommended';
+    plantName = 'Indeterminate Plant';
+    diseaseName = 'Uncertain Diagnosis';
+    clinicalStatus = 'Uncertain (Rejected)';
+    clinicalColor = '#d97706';
+  } else if (isHealthy) {
+    displayName = prediction?.display_name || 'Healthy Plant Foliage';
+    plantName = prediction?.plant_name || (displayName.includes('—') ? displayName.split('—')[0].trim() : 'Plant');
+    diseaseName = 'Healthy (No Disease Detected)';
+    clinicalStatus = 'Healthy Foliage';
+    clinicalColor = '#059669';
+  } else {
+    displayName = prediction?.display_name || formatClassLabel(prediction?.class_name) || 'Disease Detected';
+    plantName = prediction?.plant_name || (displayName.includes('—') ? displayName.split('—')[0].trim() : 'Plant');
+    diseaseName = prediction?.disease_name || (displayName.includes('—') ? displayName.split('—')[1].trim() : displayName);
+    clinicalStatus = 'Disease Detected';
+    clinicalColor = '#dc2626';
+  }
+
+  const confidenceVal = prediction?.confidence ?? (isRejected ? 0 : result.uncertainty?.max_probability ?? 0);
+  const confidencePercent = isRejected ? 'N/A (Rejected)' : formatConfidence(confidenceVal);
   const topPredictions = prediction?.top_predictions?.slice(0, 3) || [];
   const diseaseInfo = result.disease_information;
 
-  // Severity derivation
-  const severityScore = isHealthy ? 0 : Math.round(confidenceVal * 68);
-  const severityLabel = isHealthy ? 'None (Healthy)' : severityScore > 70 ? 'High' : severityScore > 30 ? 'Moderate' : 'Low';
-  const severityColor = isHealthy ? '#059669' : severityScore > 70 ? '#dc2626' : '#d97706';
+  // Severity derivation - strictly unvalidated for field use per directive
+  const severityLabel = isRejected ? 'N/A' : isHealthy ? 'None (Healthy)' : 'Unavailable (unvalidated)';
+  const severityColor = isHealthy ? '#059669' : '#64748b';
 
   return (
     <div className="report-view-wrapper">
@@ -319,8 +319,8 @@ export function Results() {
               </div>
               <div className="summary-item">
                 <span className="summary-label">Clinical Status</span>
-                <span className="summary-val" style={{ color: isUncertain ? '#d97706' : isHealthy ? '#059669' : '#dc2626' }}>
-                  {isUncertain ? 'Uncertain (Rejected)' : isHealthy ? 'Healthy Foliage' : 'Disease Detected'}
+                <span className="summary-val" style={{ color: clinicalColor }}>
+                  {clinicalStatus}
                 </span>
               </div>
               <div className="summary-item">
@@ -334,27 +334,63 @@ export function Results() {
             </div>
           </section>
 
-          {/* UNCERTAIN RESULT WARNING BOX */}
-          {isUncertain ? (
-            <section className="report-section" aria-label="Uncertain prediction notice">
-              <div className="callout-box" style={{ background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: 8, padding: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#b45309', marginBottom: 8 }}>
+          {/* REJECTION / UNCERTAIN RESULT NOTICE BOX */}
+          {isRejected ? (
+            <section className="report-section" aria-label="Prediction rejection notice">
+              <div
+                className="callout-box"
+                style={{
+                  background: status === 'non_plant' ? '#fef2f2' : '#fffbeb',
+                  border: `1.5px solid ${status === 'non_plant' ? '#ef4444' : '#f59e0b'}`,
+                  borderRadius: 8,
+                  padding: 18,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    color: status === 'non_plant' ? '#b91c1c' : '#b45309',
+                    marginBottom: 8,
+                  }}
+                >
                   <AlertTriangle size={24} aria-hidden="true" />
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, color: '#92400e' }}>
-                    Uncertain Prediction — Manual Review Recommended
+                  <h2
+                    style={{
+                      fontSize: '1.15rem',
+                      fontWeight: 700,
+                      margin: 0,
+                      color: status === 'non_plant' ? '#991b1b' : '#92400e',
+                    }}
+                  >
+                    {status === 'non_plant'
+                      ? 'Non-Plant Image Detected — Diagnosis Prohibited'
+                      : status === 'poor_image_quality' || status === 'poor_quality'
+                      ? 'Poor Image Quality — Unsuitable for Diagnosis'
+                      : status === 'leaf_verification_unavailable'
+                      ? 'Leaf Verification Unavailable'
+                      : 'Uncertain Prediction — Manual Review Recommended'}
                   </h2>
                 </div>
-                <p style={{ fontSize: 13, color: '#78350f', lineHeight: 1.6, margin: '8px 0' }}>
+                <p style={{ fontSize: 13, color: status === 'non_plant' ? '#7f1d1d' : '#78350f', lineHeight: 1.6, margin: '8px 0' }}>
                   {result.message ||
                     'The AI model could not make a reliable diagnosis for this image. Confidence and distribution metrics fell below safe agronomic thresholds.'}
                 </p>
-                <p style={{ fontSize: 13, color: '#78350f', lineHeight: 1.6, margin: '8px 0' }}>
-                  <strong>Recommended clinical action:</strong> Capture a sharper, well-lit close-up photo of a single leaf against a neutral background, or consult a qualified agricultural extension specialist.
+                <p style={{ fontSize: 13, color: status === 'non_plant' ? '#7f1d1d' : '#78350f', lineHeight: 1.6, margin: '8px 0' }}>
+                  <strong>Recommended clinical action:</strong>{' '}
+                  {status === 'non_plant'
+                    ? 'Upload a genuine photograph of a real plant leaf with visible foliage and margins.'
+                    : status === 'poor_image_quality' || status === 'poor_quality'
+                    ? 'Capture a sharper, evenly lit close-up photo of a single leaf to allow accurate pathology examination.'
+                    : 'Capture a sharper, well-lit close-up photo of a single leaf against a neutral background, or consult a qualified agricultural extension specialist.'}
                 </p>
                 {result.uncertainty?.rejection_reasons?.length ? (
                   <div style={{ marginTop: 12, background: 'rgba(255,255,255,0.7)', padding: 10, borderRadius: 6 }}>
-                    <strong style={{ fontSize: 12, color: '#92400e' }}>Uncertainty criteria triggered:</strong>
-                    <ul style={{ margin: '4px 0 0 16px', fontSize: 12, color: '#78350f' }}>
+                    <strong style={{ fontSize: 12, color: status === 'non_plant' ? '#991b1b' : '#92400e' }}>
+                      Rejection criteria triggered:
+                    </strong>
+                    <ul style={{ margin: '4px 0 0 16px', fontSize: 12, color: status === 'non_plant' ? '#7f1d1d' : '#78350f' }}>
                       {result.uncertainty.rejection_reasons.map((r, i) => (
                         <li key={i}>{r}</li>
                       ))}
@@ -453,16 +489,10 @@ export function Results() {
                     Severity Index ({severityLabel})
                   </h3>
                   <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
-                      <span style={{ color: '#059669' }}>MILD (0-30)</span>
-                      <span style={{ color: '#d97706' }}>MODERATE (31-70)</span>
-                      <span style={{ color: '#dc2626' }}>SEVERE (71-100)</span>
-                    </div>
-                    <div style={{ width: '100%', height: 12, background: '#e2e8f0', borderRadius: 6, margin: '8px 0', overflow: 'hidden' }}>
-                      <div style={{ width: `${Math.max(12, severityScore)}%`, height: '100%', background: 'linear-gradient(90deg, #10b981, #f59e0b, #ef4444)', borderRadius: 6 }} />
-                    </div>
-                    <p style={{ margin: 0, fontSize: 11.5, color: '#64748b' }}>
-                      Visual damage estimation score: <strong>{severityScore} / 100</strong>. Follow agronomic treatment plan to safeguard overall crop yield.
+                    <p style={{ margin: 0, fontSize: 12, color: '#64748b', lineHeight: 1.6 }}>
+                      {isHealthy
+                        ? 'Leaf foliage is classified as healthy; lesion severity calculation is not applicable.'
+                        : 'Quantitative lesion severity calculation is unavailable (unvalidated pending empirical field lesion mask validation).'}
                     </p>
                   </div>
                 </section>

@@ -33,28 +33,40 @@ def build_prediction_response(
     checkpoint_id: str,
     inference_device: str,
     uncertainty: Dict[str, Any],
+    status: str = "success",
+    message: Optional[str] = None,
     prediction: Optional[Dict[str, Any]] = None,
     explanation: Optional[Dict[str, Any]] = None,
     disease_info: Optional[Dict[str, Any]] = None,
     api_prefix: str = "/api/v1",
 ) -> PredictionResponse:
-    """Build either a verified `success` or rejected `uncertain` PredictionResponse."""
+    """Build either a verified `success` or rejected `uncertain`/`non_plant`/`poor_quality` PredictionResponse."""
     uncertainty_schema = UncertaintyMetrics(
-        entropy=float(uncertainty["entropy"]),
-        margin=float(uncertainty["margin"]),
-        max_probability=float(uncertainty["max_probability"]),
-        is_uncertain=bool(uncertainty["is_uncertain"]),
+        entropy=float(uncertainty.get("entropy", 0.0)),
+        margin=float(uncertainty.get("margin", 0.0)),
+        max_probability=float(uncertainty.get("max_probability", 0.0)),
+        is_uncertain=bool(uncertainty.get("is_uncertain", True)),
         rejection_reasons=list(uncertainty.get("rejection_reasons", [])),
     )
 
-    if uncertainty_schema.is_uncertain or prediction is None:
+    if (
+        status in ("uncertain", "non_plant", "poor_quality", "poor_image_quality", "leaf_verification_unavailable", "unsupported_plant")
+        or uncertainty_schema.is_uncertain
+        or prediction is None
+    ):
+        effective_status = (
+            status
+            if status in ("non_plant", "poor_quality", "poor_image_quality", "leaf_verification_unavailable", "unsupported_plant")
+            else "uncertain"
+        )
+        default_message = (
+            "The image could not be classified reliably. "
+            "Please capture a clear, well-lit close-up of a single plant leaf."
+        )
         return PredictionResponse(
             request_id=request_id,
-            status="uncertain",
-            message=(
-                "The image could not be classified reliably. "
-                "Please capture a clear, well-lit close-up of a single plant leaf."
-            ),
+            status=effective_status,
+            message=message or default_message,
             prediction=None,
             uncertainty=uncertainty_schema,
             explanation=None,
@@ -97,7 +109,7 @@ def build_prediction_response(
 
     return PredictionResponse(
         request_id=request_id,
-        status="success",
+        status=status if status in ("healthy", "disease_detected") else "success",
         message=None,
         prediction=pred_schema,
         uncertainty=uncertainty_schema,

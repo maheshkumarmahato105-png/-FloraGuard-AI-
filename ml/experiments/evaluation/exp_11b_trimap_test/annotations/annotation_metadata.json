@@ -1,0 +1,112 @@
+{
+  "experiment_id": "Exp-11B",
+  "phase": "Reference_Annotation_Freeze",
+  "annotator": "FloraGuard_AI_Evaluation_Team",
+  "created_at_utc": "2026-11-21T21:03:17.588325+00:00",
+  "isolation_protocol": "Strictly independent reference annotations for evaluation only. Zero exposure to segmentation pipeline or GrabCut trimap initialization.",
+  "samples": {
+    "sample_01_healthy_green": {
+      "source_file": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Apple leaf/20180511_090912-14gtw8a-e1526047952754.jpg",
+      "native_shape": [
+        5312,
+        2988
+      ],
+      "annotations": {
+        "background_core": {
+          "file": "sample_01_background_core.png",
+          "pixel_count": 600000,
+          "description": "Confident wooden table slats (non-foliar background), separated into two distinct slats (Patch A: [y:2900-3400, x:200-800], Patch B: [y:4300-4800, x:2100-2700]).",
+          "mean_bgr": [
+            123.6,
+            140.4,
+            157.6
+          ]
+        }
+      },
+      "border_foliage_audit": {
+        "5_pct_frame_pixels": 3014056,
+        "otsu_vegetation_pixels": 411374,
+        "foliage_ratio_pct": 13.65,
+        "tier_classification": "Tier 2 (>5% and <=15%)",
+        "action_required": "Border foliage audit flag; requires explicit reviewer approval before acceptance."
+      }
+    },
+    "sample_02_yellow_brown_lesions": {
+      "source_file": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Corn rust leaf/0796.39maizerust.jpg",
+      "native_shape": [
+        287,
+        432
+      ],
+      "annotations": {
+        "background_core": {
+          "file": "sample_02_background_core.png",
+          "pixel_count": 2450,
+          "description": "Confident right-margin background void / shadow outside the leaf blade margin [y:25-95, x:375-410].",
+          "mean_bgr": [
+            42.9,
+            50.5,
+            43.1
+          ]
+        }
+      },
+      "border_foliage_audit": {
+        "5_pct_frame_pixels": 23492,
+        "otsu_vegetation_pixels": 10255,
+        "foliage_ratio_pct": 43.65,
+        "tier_classification": "Tier 3 (>15%)",
+        "action_required": "Fails candidate trimap boundary rule; candidate condition is invalid for this image without boundary relaxation or masking adjustment."
+      }
+    },
+    "sample_03_difficult_field_image": {
+      "source_file": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Tomato leaf late blight/110822-206-Tomato-blight.jpg",
+      "native_shape": [
+        499,
+        750
+      ],
+      "annotations": {
+        "lesion_core": {
+          "file": "sample_03_lesion_core.png",
+          "pixel_count": 15874,
+          "centroid": [
+            349.20032757969005,
+            228.33627315106463
+          ],
+          "bbox_xywh": [
+            260,
+            156,
+            212,
+            140
+          ],
+          "description": "Confident central necrotic late blight lesion in central leaflet [y:150-310, x:260-480] with ExG < 10, R >= G - 2, B < G + 5."
+        },
+        "lesion_penumbra": {
+          "file": "sample_03_lesion_penumbra.png",
+          "pixel_count": 4908,
+          "description": "Ambiguous 5-pixel boundary buffer around lesion core (dilated 9x9 ellipse minus core). Excluded from primary lesion retention scoring."
+        },
+        "background_core": {
+          "file": "sample_03_background_core.png",
+          "pixel_count": 3729,
+          "centroid": [
+            156.5242692410834,
+            257.93161705551086
+          ],
+          "bbox_xywh": [
+            119,
+            220,
+            91,
+            81
+          ],
+          "description": "Confident non-foliar background void / soil gap on left of plant canopy (Component 182, ExG < 10)."
+        }
+      },
+      "border_foliage_audit": {
+        "5_pct_frame_pixels": 71624,
+        "otsu_vegetation_pixels": 49825,
+        "foliage_ratio_pct": 69.56,
+        "tier_classification": "Tier 3 (>15%)",
+        "action_required": "Fails candidate trimap boundary rule; candidate condition is invalid for this image without boundary relaxation or masking adjustment."
+      }
+    }
+  }
+}

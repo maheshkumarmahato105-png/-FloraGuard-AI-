@@ -22,6 +22,7 @@ from .disease_information_service import DiseaseInformationService
 from .explanation_service import ExplanationService
 from .history_service import HistoryService
 from .image_service import ImageService
+from .leaf_validation_service import LeafValidationService
 from .model_service import ModelService
 from .uncertainty_service import UncertaintyService
 
@@ -38,6 +39,7 @@ class PredictionService:
         explanation_service: ExplanationService,
         disease_info_service: DiseaseInformationService,
         history_service: HistoryService,
+        leaf_validation_service: Optional[LeafValidationService] = None,
     ) -> None:
         self.settings = settings
         self.model_service = model_service
@@ -46,6 +48,7 @@ class PredictionService:
         self.explanation_service = explanation_service
         self.disease_info_service = disease_info_service
         self.history_service = history_service
+        self.leaf_validation_service = leaf_validation_service or LeafValidationService()
 
     async def predict(
         self,
@@ -61,12 +64,49 @@ class PredictionService:
         # 2. Validate & decode uploaded image safely
         decoded = await self.image_service.process_upload(upload, request_id=request_id)
 
+        # 2b. Validate image quality and confirm botanical plant leaf presence
+        validation = self.leaf_validation_service.validate_image(decoded.rgb_image)
+        if not validation.is_valid_leaf:
+            rejection_uncertainty = {
+                "entropy": 0.0,
+                "margin": 0.0,
+                "max_probability": 0.0,
+                "is_uncertain": True,
+                "rejection_reasons": validation.rejection_reasons,
+            }
+            record = self.history_service.record_prediction(
+                db=db,
+                request_id=request_id,
+                status=validation.status,
+                uncertainty=rejection_uncertainty,
+                model_name=self.model_service.model_name,
+                checkpoint_id=self.model_service.checkpoint_id or "unavailable",
+                image_id=decoded.image_id,
+                image_retained=self.settings.retain_uploaded_images,
+                prediction=None,
+                explanation=None,
+            )
+            return build_prediction_response(
+                request_id=request_id,
+                created_at=record.created_at or datetime.now(timezone.utc),
+                model_name=self.model_service.model_name,
+                checkpoint_id=self.model_service.checkpoint_id or "unavailable",
+                inference_device=self.model_service.device.type,
+                uncertainty=rejection_uncertainty,
+                status=validation.status,
+                message=validation.message,
+                prediction=None,
+                explanation=None,
+                disease_info=None,
+                api_prefix=self.settings.api_v1_prefix,
+            )
+
         # 3. Apply exact Phase 2 deterministic preprocessing & run model inference
         input_tensor = self.model_service.preprocess_image(decoded.rgb_image)
-        _, probs = self.model_service.predict_tensor(input_tensor)
+        raw_logits, probs = self.model_service.predict_tensor(input_tensor)
 
         # 4. Evaluate uncertainty & rejection policy
-        uncertainty = self.uncertainty_service.evaluate(probs)
+        uncertainty = self.uncertainty_service.evaluate(probs, raw_logits=raw_logits)
 
         checkpoint_id = self.model_service.checkpoint_id or "unavailable"
         model_name = self.model_service.model_name
@@ -155,11 +195,14 @@ class PredictionService:
             is_healthy=best_pred["is_healthy"],
         )
 
-        # 9. Persist history record
+        # 9. Determine precise status: healthy vs disease_detected
+        prediction_status = "healthy" if best_pred["is_healthy"] else "disease_detected"
+
+        # 10. Persist history record
         record = self.history_service.record_prediction(
             db=db,
             request_id=request_id,
-            status="success",
+            status=prediction_status,
             uncertainty=uncertainty,
             model_name=model_name,
             checkpoint_id=checkpoint_id,
@@ -176,6 +219,7 @@ class PredictionService:
             checkpoint_id=checkpoint_id,
             inference_device=device_type,
             uncertainty=uncertainty,
+            status=prediction_status,
             prediction=prediction_payload,
             explanation=explanation_payload,
             disease_info=disease_info,

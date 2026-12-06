@@ -1,0 +1,2 @@
+dataset,image_filename,canonical_class,orig_w,orig_h,roi_failure_reason,leaf_val_status
+plantdoc,northern-highbush-blueberry-blue-huckleberry-vaccinium-corymbosum-EHNXRR.jpg,blueberry__healthy,865,1390,implausibly_small_foliage_0.0006,non_plant

@@ -1,0 +1,27 @@
+{
+  "experiment_id": "exp_8_mapping_sensitivity_audit",
+  "description": "Label-mapping sensitivity and benchmark reliability audit on PlantDoc external evaluation",
+  "timestamp_utc": "2026-11-21T18:36:52.496844+00:00",
+  "seed": 42,
+  "bootstrap_rounds": 1000,
+  "dataset_total": 2554,
+  "categories_defined": [
+    "A: Strong / Exact Mapping (N=1430)",
+    "B: Broad / Ambiguous Mapping (N=190)",
+    "C: Taxonomic Discrepancy (N=88)",
+    "D: Species-only -> Healthy Assumption (N=846)",
+    "E: Other / Unresolved (N=0)"
+  ],
+  "artifacts_generated": [
+    "mapping_category_assignments.csv",
+    "mapping_category_summary.csv",
+    "subset_metrics.csv",
+    "class_wise_metrics.csv",
+    "confusion_matrix_original.csv",
+    "confusion_matrix_strong_mapping.csv",
+    "confidence_analysis.json",
+    "mapping_error_rankings.csv",
+    "experiment_report.md"
+  ],
+  "duration_seconds": 0.4
+}

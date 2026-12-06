@@ -26,6 +26,7 @@ from .services.disease_information_service import DiseaseInformationService
 from .services.explanation_service import ExplanationService
 from .services.history_service import HistoryService
 from .services.image_service import ImageService
+from .services.leaf_validation_service import LeafValidationService
 from .services.model_service import ModelService
 from .services.prediction_service import PredictionService
 from .services.uncertainty_service import UncertaintyService
@@ -91,6 +92,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     model_service = ModelService(cfg)
     image_service = ImageService(cfg)
     uncertainty_service = UncertaintyService(cfg)
+    leaf_validation_service = LeafValidationService()
     explanation_service = ExplanationService(cfg, model_service)
     disease_info_service = DiseaseInformationService()
     history_service = HistoryService(image_service=image_service, explanation_service=explanation_service)
@@ -102,6 +104,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         explanation_service=explanation_service,
         disease_info_service=disease_info_service,
         history_service=history_service,
+        leaf_validation_service=leaf_validation_service,
     )
 
     app.state.settings = cfg
@@ -109,6 +112,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.state.model_service = model_service
     app.state.image_service = image_service
     app.state.uncertainty_service = uncertainty_service
+    app.state.leaf_validation_service = leaf_validation_service
     app.state.explanation_service = explanation_service
     app.state.disease_info_service = disease_info_service
     app.state.history_service = history_service

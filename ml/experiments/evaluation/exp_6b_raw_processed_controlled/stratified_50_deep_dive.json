@@ -1,0 +1,1902 @@
+[
+  {
+    "sample_index": 16,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Apple rust leaf/4-apple-rust2_19011_matt-bertone.jpg",
+    "true_label": "apple__cedar_apple_rust",
+    "pred_a": "tomato__early_blight",
+    "pred_b": "tomato__early_blight",
+    "pred_c": "tomato__early_blight",
+    "pred_d": "tomato__early_blight",
+    "phase5_pred": "tomato__early_blight",
+    "pixel_divergence_ab": {
+      "mae": 1.1837,
+      "mse": 7.5299,
+      "rmse": 2.7441,
+      "max_diff": 48.0,
+      "psnr_db": 39.36,
+      "pct_identical_pixels": 56.14,
+      "pct_different_pixels": 43.86
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.690668,
+      "mean_logit_delta": 0.74811,
+      "cosine_similarity": 0.999772
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 113,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Peach leaf/00pe.jpg",
+    "true_label": "peach__healthy",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.3578,
+      "mse": 14.9306,
+      "rmse": 3.864,
+      "max_diff": 42.0,
+      "psnr_db": 36.39,
+      "pct_identical_pixels": 26.23,
+      "pct_different_pixels": 73.77
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.151255,
+      "mean_logit_delta": 0.551135,
+      "cosine_similarity": 0.999833
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 180,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Tomato leaf/IMG_1246.jpg",
+    "true_label": "tomato__healthy",
+    "pred_a": "pepper_bell__bacterial_spot",
+    "pred_b": "pepper_bell__bacterial_spot",
+    "pred_c": "pepper_bell__bacterial_spot",
+    "pred_d": "pepper_bell__bacterial_spot",
+    "phase5_pred": "pepper_bell__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 1.9332,
+      "mse": 9.3386,
+      "rmse": 3.0559,
+      "max_diff": 51.0,
+      "psnr_db": 38.43,
+      "pct_identical_pixels": 24.85,
+      "pct_different_pixels": 75.15
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.212687,
+      "mean_logit_delta": 0.543275,
+      "cosine_similarity": 0.999916
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 263,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Apple leaf/depositphotos_56066889-stock-photo-apple-with-leaf.jpg",
+    "true_label": "apple__healthy",
+    "pred_a": "peach__bacterial_spot",
+    "pred_b": "peach__bacterial_spot",
+    "pred_c": "peach__bacterial_spot",
+    "pred_d": "peach__bacterial_spot",
+    "phase5_pred": "peach__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 1.0269,
+      "mse": 4.2973,
+      "rmse": 2.073,
+      "max_diff": 36.0,
+      "psnr_db": 41.8,
+      "pct_identical_pixels": 56.48,
+      "pct_different_pixels": 43.52
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.17738,
+      "mean_logit_delta": 0.394956,
+      "cosine_similarity": 0.999908
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 268,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Apple leaf/fruit_apple_apple-tree_wallpaper_EA60026.jpg",
+    "true_label": "apple__healthy",
+    "pred_a": "peach__bacterial_spot",
+    "pred_b": "peach__bacterial_spot",
+    "pred_c": "peach__bacterial_spot",
+    "pred_d": "peach__bacterial_spot",
+    "phase5_pred": "peach__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 1.7741,
+      "mse": 9.5728,
+      "rmse": 3.094,
+      "max_diff": 53.0,
+      "psnr_db": 38.32,
+      "pct_identical_pixels": 30.37,
+      "pct_different_pixels": 69.63
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.921446,
+      "mean_logit_delta": 0.357222,
+      "cosine_similarity": 0.999862
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 320,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Apple rust leaf/2-Rust-induced-leaf-scorch-1fpa6c3.jpg",
+    "true_label": "apple__cedar_apple_rust",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.5964,
+      "mse": 14.7164,
+      "rmse": 3.8362,
+      "max_diff": 43.0,
+      "psnr_db": 36.45,
+      "pct_identical_pixels": 20.43,
+      "pct_different_pixels": 79.57
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.484393,
+      "mean_logit_delta": 0.511475,
+      "cosine_similarity": 0.999657
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 434,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Apple Scab Leaf/apples_apple-scab_03_zoom.jpg",
+    "true_label": "apple__apple_scab",
+    "pred_a": "strawberry__leaf_scorch",
+    "pred_b": "apple__apple_scab",
+    "pred_c": "apple__apple_scab",
+    "pred_d": "apple__apple_scab",
+    "phase5_pred": "apple__apple_scab",
+    "pixel_divergence_ab": {
+      "mae": 2.8184,
+      "mse": 19.3442,
+      "rmse": 4.3982,
+      "max_diff": 57.0,
+      "psnr_db": 35.27,
+      "pct_identical_pixels": 20.56,
+      "pct_different_pixels": 79.44
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.623791,
+      "mean_logit_delta": 0.483573,
+      "cosine_similarity": 0.999313
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 452,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Apple Scab Leaf/DSC00005.JPG.jpg",
+    "true_label": "apple__apple_scab",
+    "pred_a": "grape__black_rot",
+    "pred_b": "grape__black_rot",
+    "pred_c": "grape__black_rot",
+    "pred_d": "grape__black_rot",
+    "phase5_pred": "grape__black_rot",
+    "pixel_divergence_ab": {
+      "mae": 2.5105,
+      "mse": 17.1837,
+      "rmse": 4.1453,
+      "max_diff": 49.0,
+      "psnr_db": 35.78,
+      "pct_identical_pixels": 27.92,
+      "pct_different_pixels": 72.08
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.721447,
+      "mean_logit_delta": 1.061752,
+      "cosine_similarity": 0.997954
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 518,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Bell_pepper leaf/pepper.jpg",
+    "true_label": "pepper_bell__healthy",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.276,
+      "mse": 13.5991,
+      "rmse": 3.6877,
+      "max_diff": 55.0,
+      "psnr_db": 36.8,
+      "pct_identical_pixels": 23.79,
+      "pct_different_pixels": 76.21
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.735525,
+      "mean_logit_delta": 0.27899,
+      "cosine_similarity": 0.999779
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 553,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Bell_pepper leaf spot/bJrFf.jpg",
+    "true_label": "pepper_bell__bacterial_spot",
+    "pred_a": "apple__black_rot",
+    "pred_b": "cherry__powdery_mildew",
+    "pred_c": "cherry__powdery_mildew",
+    "pred_d": "cherry__powdery_mildew",
+    "phase5_pred": "cherry__powdery_mildew",
+    "pixel_divergence_ab": {
+      "mae": 1.6987,
+      "mse": 7.1295,
+      "rmse": 2.6701,
+      "max_diff": 32.0,
+      "psnr_db": 39.6,
+      "pct_identical_pixels": 27.32,
+      "pct_different_pixels": 72.68
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.501429,
+      "mean_logit_delta": 0.209906,
+      "cosine_similarity": 0.999954
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 566,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Bell_pepper leaf spot/image_1500x1500%253E.jpeg_1472603885.jpg",
+    "true_label": "pepper_bell__bacterial_spot",
+    "pred_a": "peach__bacterial_spot",
+    "pred_b": "peach__bacterial_spot",
+    "pred_c": "peach__bacterial_spot",
+    "pred_d": "peach__bacterial_spot",
+    "phase5_pred": "peach__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 1.4355,
+      "mse": 7.8277,
+      "rmse": 2.7978,
+      "max_diff": 48.0,
+      "psnr_db": 39.19,
+      "pct_identical_pixels": 34.64,
+      "pct_different_pixels": 65.36
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.816305,
+      "mean_logit_delta": 0.382033,
+      "cosine_similarity": 0.999782
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 600,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Blueberry leaf/4851522550_02e3b9f3b4.jpg",
+    "true_label": "blueberry__healthy",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.3976,
+      "mse": 13.9085,
+      "rmse": 3.7294,
+      "max_diff": 55.0,
+      "psnr_db": 36.7,
+      "pct_identical_pixels": 22.33,
+      "pct_different_pixels": 77.67
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.593781,
+      "mean_logit_delta": 0.21281,
+      "cosine_similarity": 0.999922
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 680,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Blueberry leaf/stock-photo-blueberry-leaves-branch-isolated-on-white-background-490111684.jpg",
+    "true_label": "blueberry__healthy",
+    "pred_a": "blueberry__healthy",
+    "pred_b": "blueberry__healthy",
+    "pred_c": "blueberry__healthy",
+    "pred_d": "blueberry__healthy",
+    "phase5_pred": "blueberry__healthy",
+    "pixel_divergence_ab": {
+      "mae": 1.4633,
+      "mse": 14.0626,
+      "rmse": 3.75,
+      "max_diff": 65.0,
+      "psnr_db": 36.65,
+      "pct_identical_pixels": 51.8,
+      "pct_different_pixels": 48.2
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.608048,
+      "mean_logit_delta": 0.586459,
+      "cosine_similarity": 0.999578
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 707,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Cherry leaf/670px-User-Completed-Image-Identify-Cherry-Trees-2015.12.05-23.48.57.0.jpeg.jpg",
+    "true_label": "cherry__healthy",
+    "pred_a": "cherry__powdery_mildew",
+    "pred_b": "cherry__powdery_mildew",
+    "pred_c": "cherry__powdery_mildew",
+    "pred_d": "cherry__powdery_mildew",
+    "phase5_pred": "cherry__powdery_mildew",
+    "pixel_divergence_ab": {
+      "mae": 2.4423,
+      "mse": 13.0558,
+      "rmse": 3.6133,
+      "max_diff": 41.0,
+      "psnr_db": 36.97,
+      "pct_identical_pixels": 16.33,
+      "pct_different_pixels": 83.67
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.401123,
+      "mean_logit_delta": 1.068365,
+      "cosine_similarity": 0.999658
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 792,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn Gray leaf spot/grayspot.jpg",
+    "true_label": "corn__cercospora_gray_leaf_spot",
+    "pred_a": "strawberry__leaf_scorch",
+    "pred_b": "strawberry__leaf_scorch",
+    "pred_c": "strawberry__leaf_scorch",
+    "pred_d": "strawberry__leaf_scorch",
+    "phase5_pred": "strawberry__leaf_scorch",
+    "pixel_divergence_ab": {
+      "mae": 4.7957,
+      "mse": 56.7702,
+      "rmse": 7.5346,
+      "max_diff": 94.0,
+      "psnr_db": 30.59,
+      "pct_identical_pixels": 17.69,
+      "pct_different_pixels": 82.31
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 6.162014,
+      "mean_logit_delta": 1.750648,
+      "cosine_similarity": 0.994453
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 859,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn leaf blight/corn-baterial-leaf-stripe-f1b.JPG.jpg",
+    "true_label": "corn__northern_leaf_blight",
+    "pred_a": "peach__bacterial_spot",
+    "pred_b": "peach__bacterial_spot",
+    "pred_c": "peach__bacterial_spot",
+    "pred_d": "peach__bacterial_spot",
+    "phase5_pred": "peach__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.0798,
+      "mse": 12.889,
+      "rmse": 3.5901,
+      "max_diff": 98.0,
+      "psnr_db": 37.03,
+      "pct_identical_pixels": 25.92,
+      "pct_different_pixels": 74.08
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.087658,
+      "mean_logit_delta": 0.313293,
+      "cosine_similarity": 0.999829
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 905,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn leaf blight/Figure%202%20Foliar%20symptoms%20of%20similar%20diseases%20to%20Goss.jpg",
+    "true_label": "corn__northern_leaf_blight",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.0462,
+      "mse": 10.4805,
+      "rmse": 3.2374,
+      "max_diff": 41.0,
+      "psnr_db": 37.93,
+      "pct_identical_pixels": 25.43,
+      "pct_different_pixels": 74.57
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.272385,
+      "mean_logit_delta": 0.470894,
+      "cosine_similarity": 0.999835
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 969,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn leaf blight/rsz0731northernleafblightcigarshapedlesionsfig5.jpg",
+    "true_label": "corn__northern_leaf_blight",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 1.7233,
+      "mse": 6.1284,
+      "rmse": 2.4756,
+      "max_diff": 45.0,
+      "psnr_db": 40.26,
+      "pct_identical_pixels": 25.67,
+      "pct_different_pixels": 74.33
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.938789,
+      "mean_logit_delta": 0.369224,
+      "cosine_similarity": 0.999833
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 974,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn leaf blight/Southern-Corn-Leaf-Blight-USDA.ashx_w=770.jpg",
+    "true_label": "corn__northern_leaf_blight",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 1.3591,
+      "mse": 6.9407,
+      "rmse": 2.6345,
+      "max_diff": 33.0,
+      "psnr_db": 39.72,
+      "pct_identical_pixels": 51.55,
+      "pct_different_pixels": 48.45
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.873604,
+      "mean_logit_delta": 0.388503,
+      "cosine_similarity": 0.99976
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1049,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn rust leaf/IMG_20130620_190316.jpg",
+    "true_label": "corn__common_rust",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.1548,
+      "mse": 11.1792,
+      "rmse": 3.3435,
+      "max_diff": 32.0,
+      "psnr_db": 37.65,
+      "pct_identical_pixels": 24.0,
+      "pct_different_pixels": 76.0
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.038742,
+      "mean_logit_delta": 0.448419,
+      "cosine_similarity": 0.999945
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1079,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Corn rust leaf/southernrust.jpg",
+    "true_label": "corn__common_rust",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.8558,
+      "mse": 17.6847,
+      "rmse": 4.2053,
+      "max_diff": 35.0,
+      "psnr_db": 35.65,
+      "pct_identical_pixels": 19.8,
+      "pct_different_pixels": 80.2
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.64278,
+      "mean_logit_delta": 0.190853,
+      "cosine_similarity": 0.99992
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1118,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/grape leaf/grape-leaves2.jpg",
+    "true_label": "grape__healthy",
+    "pred_a": "tomato__early_blight",
+    "pred_b": "tomato__early_blight",
+    "pred_c": "tomato__early_blight",
+    "pred_d": "tomato__early_blight",
+    "phase5_pred": "tomato__early_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.4092,
+      "mse": 17.9405,
+      "rmse": 4.2356,
+      "max_diff": 60.0,
+      "psnr_db": 35.59,
+      "pct_identical_pixels": 29.42,
+      "pct_different_pixels": 70.58
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 3.156015,
+      "mean_logit_delta": 1.14247,
+      "cosine_similarity": 0.999261
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1151,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/grape leaf black rot/072109%20Hartman%20Grape%20black%20rot-fruit%20&%20lvs.JPG.jpg",
+    "true_label": "grape__black_rot",
+    "pred_a": "tomato__early_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.1031,
+      "mse": 11.945,
+      "rmse": 3.4562,
+      "max_diff": 52.0,
+      "psnr_db": 37.36,
+      "pct_identical_pixels": 28.99,
+      "pct_different_pixels": 71.01
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.046871,
+      "mean_logit_delta": 0.435966,
+      "cosine_similarity": 0.999587
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1275,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Peach leaf/Peachleaf-Willow-leaf-1.jpg",
+    "true_label": "peach__healthy",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.0142,
+      "mse": 13.8961,
+      "rmse": 3.7277,
+      "max_diff": 60.0,
+      "psnr_db": 36.7,
+      "pct_identical_pixels": 31.71,
+      "pct_different_pixels": 68.29
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.624537,
+      "mean_logit_delta": 0.832366,
+      "cosine_similarity": 0.998848
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1350,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Potato leaf early blight/Early-Blight-Leaves-56a348bf3df78cf7727cb35e.jpg",
+    "true_label": "potato__early_blight",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 1.9951,
+      "mse": 8.3711,
+      "rmse": 2.8933,
+      "max_diff": 24.0,
+      "psnr_db": 38.9,
+      "pct_identical_pixels": 21.26,
+      "pct_different_pixels": 78.74
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.18008,
+      "mean_logit_delta": 0.379933,
+      "cosine_similarity": 0.999828
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1357,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Potato leaf early blight/Early_Blight_of_Tomato177.jpg",
+    "true_label": "potato__early_blight",
+    "pred_a": "corn__common_rust",
+    "pred_b": "corn__common_rust",
+    "pred_c": "corn__common_rust",
+    "pred_d": "corn__common_rust",
+    "phase5_pred": "corn__common_rust",
+    "pixel_divergence_ab": {
+      "mae": 1.5893,
+      "mse": 6.6275,
+      "rmse": 2.5744,
+      "max_diff": 25.0,
+      "psnr_db": 39.92,
+      "pct_identical_pixels": 37.89,
+      "pct_different_pixels": 62.11
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.689464,
+      "mean_logit_delta": 0.25774,
+      "cosine_similarity": 0.999908
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1432,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Potato leaf late blight/early_blight.jpg",
+    "true_label": "potato__late_blight",
+    "pred_a": "tomato__early_blight",
+    "pred_b": "tomato__early_blight",
+    "pred_c": "tomato__early_blight",
+    "pred_d": "tomato__early_blight",
+    "phase5_pred": "tomato__early_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.7223,
+      "mse": 14.9198,
+      "rmse": 3.8626,
+      "max_diff": 41.0,
+      "psnr_db": 36.39,
+      "pct_identical_pixels": 14.11,
+      "pct_different_pixels": 85.89
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.435066,
+      "mean_logit_delta": 0.498458,
+      "cosine_similarity": 0.999627
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1495,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Potato leaf late blight/potato_ocw_botrytis-lateblight.jpg",
+    "true_label": "potato__late_blight",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 1.7282,
+      "mse": 10.0669,
+      "rmse": 3.1728,
+      "max_diff": 52.0,
+      "psnr_db": 38.1,
+      "pct_identical_pixels": 39.22,
+      "pct_different_pixels": 60.78
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.345518,
+      "mean_logit_delta": 0.523037,
+      "cosine_similarity": 0.999496
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1606,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Raspberry leaf/rubus-idaeus-8280814-9.jpg",
+    "true_label": "raspberry__healthy",
+    "pred_a": "grape__leaf_blight_isariopsis",
+    "pred_b": "grape__leaf_blight_isariopsis",
+    "pred_c": "grape__leaf_blight_isariopsis",
+    "pred_d": "grape__leaf_blight_isariopsis",
+    "phase5_pred": "grape__leaf_blight_isariopsis",
+    "pixel_divergence_ab": {
+      "mae": 2.9884,
+      "mse": 21.384,
+      "rmse": 4.6243,
+      "max_diff": 44.0,
+      "psnr_db": 34.83,
+      "pct_identical_pixels": 20.35,
+      "pct_different_pixels": 79.65
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.317886,
+      "mean_logit_delta": 1.003601,
+      "cosine_similarity": 0.999317
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1607,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Raspberry leaf/rubus-idaeus-strigosus-le-ahaines-a.jpg",
+    "true_label": "raspberry__healthy",
+    "pred_a": "blueberry__healthy",
+    "pred_b": "blueberry__healthy",
+    "pred_c": "blueberry__healthy",
+    "pred_d": "blueberry__healthy",
+    "phase5_pred": "blueberry__healthy",
+    "pixel_divergence_ab": {
+      "mae": 1.0523,
+      "mse": 6.6557,
+      "rmse": 2.5799,
+      "max_diff": 46.0,
+      "psnr_db": 39.9,
+      "pct_identical_pixels": 64.77,
+      "pct_different_pixels": 35.23
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.914593,
+      "mean_logit_delta": 0.379831,
+      "cosine_similarity": 0.99969
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1628,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Soyabean leaf/detailed-view-single-soybean-leaf-very-green-crop-growing-field-43444691.jpg",
+    "true_label": "soybean__healthy",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.4673,
+      "mse": 16.0365,
+      "rmse": 4.0046,
+      "max_diff": 65.0,
+      "psnr_db": 36.08,
+      "pct_identical_pixels": 25.27,
+      "pct_different_pixels": 74.73
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.314964,
+      "mean_logit_delta": 0.532992,
+      "cosine_similarity": 0.999494
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1682,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Squash Powdery mildew leaf/16775706591_0c1263e4b6_z.jpg",
+    "true_label": "squash__powdery_mildew",
+    "pred_a": "strawberry__leaf_scorch",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.2869,
+      "mse": 12.1125,
+      "rmse": 3.4803,
+      "max_diff": 51.0,
+      "psnr_db": 37.3,
+      "pct_identical_pixels": 22.49,
+      "pct_different_pixels": 77.51
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.084982,
+      "mean_logit_delta": 0.337289,
+      "cosine_similarity": 0.999869
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1717,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Squash Powdery mildew leaf/DSC_0183.JPG.jpg",
+    "true_label": "squash__powdery_mildew",
+    "pred_a": "pepper_bell__healthy",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.0201,
+      "mse": 10.4936,
+      "rmse": 3.2394,
+      "max_diff": 45.0,
+      "psnr_db": 37.92,
+      "pct_identical_pixels": 25.12,
+      "pct_different_pixels": 74.88
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.169209,
+      "mean_logit_delta": 0.428736,
+      "cosine_similarity": 0.999598
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1736,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Squash Powdery mildew leaf/IMG_20150721_144405.jpg",
+    "true_label": "squash__powdery_mildew",
+    "pred_a": "strawberry__leaf_scorch",
+    "pred_b": "strawberry__leaf_scorch",
+    "pred_c": "strawberry__leaf_scorch",
+    "pred_d": "strawberry__leaf_scorch",
+    "phase5_pred": "strawberry__leaf_scorch",
+    "pixel_divergence_ab": {
+      "mae": 1.9721,
+      "mse": 9.158,
+      "rmse": 3.0262,
+      "max_diff": 42.0,
+      "psnr_db": 38.51,
+      "pct_identical_pixels": 24.63,
+      "pct_different_pixels": 75.37
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.063845,
+      "mean_logit_delta": 0.460589,
+      "cosine_similarity": 0.999704
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1819,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Strawberry leaf/depositphotos_6570387-stock-photo-strawberry-leaf.jpg",
+    "true_label": "strawberry__healthy",
+    "pred_a": "pepper_bell__healthy",
+    "pred_b": "pepper_bell__healthy",
+    "pred_c": "pepper_bell__healthy",
+    "pred_d": "pepper_bell__healthy",
+    "phase5_pred": "pepper_bell__healthy",
+    "pixel_divergence_ab": {
+      "mae": 1.5211,
+      "mse": 13.5431,
+      "rmse": 3.6801,
+      "max_diff": 77.0,
+      "psnr_db": 36.81,
+      "pct_identical_pixels": 50.28,
+      "pct_different_pixels": 49.72
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.228868,
+      "mean_logit_delta": 0.532372,
+      "cosine_similarity": 0.999774
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1858,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Strawberry leaf/stock-photo-strawberry-leaves-collection-isolated-on-white-159165548.jpg",
+    "true_label": "strawberry__healthy",
+    "pred_a": "pepper_bell__healthy",
+    "pred_b": "pepper_bell__healthy",
+    "pred_c": "pepper_bell__healthy",
+    "pred_d": "pepper_bell__healthy",
+    "phase5_pred": "pepper_bell__healthy",
+    "pixel_divergence_ab": {
+      "mae": 2.5426,
+      "mse": 37.1493,
+      "rmse": 6.095,
+      "max_diff": 110.0,
+      "psnr_db": 32.43,
+      "pct_identical_pixels": 44.22,
+      "pct_different_pixels": 55.78
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.653372,
+      "mean_logit_delta": 0.698454,
+      "cosine_similarity": 0.999436
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1886,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato Early blight leaf/1058_0.jpeg_itok=OQkdtxgv.jpg",
+    "true_label": "tomato__early_blight",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.0729,
+      "mse": 11.4991,
+      "rmse": 3.391,
+      "max_diff": 47.0,
+      "psnr_db": 37.52,
+      "pct_identical_pixels": 24.96,
+      "pct_different_pixels": 75.04
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.951851,
+      "mean_logit_delta": 0.287225,
+      "cosine_similarity": 0.999871
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 1948,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato Early blight leaf/tomato-early-blight-1.jpg",
+    "true_label": "tomato__early_blight",
+    "pred_a": "grape__leaf_blight_isariopsis",
+    "pred_b": "grape__leaf_blight_isariopsis",
+    "pred_c": "grape__leaf_blight_isariopsis",
+    "pred_d": "grape__leaf_blight_isariopsis",
+    "phase5_pred": "grape__leaf_blight_isariopsis",
+    "pixel_divergence_ab": {
+      "mae": 2.2142,
+      "mse": 14.0477,
+      "rmse": 3.748,
+      "max_diff": 57.0,
+      "psnr_db": 36.65,
+      "pct_identical_pixels": 29.88,
+      "pct_different_pixels": 70.12
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.573102,
+      "mean_logit_delta": 0.221254,
+      "cosine_similarity": 0.999877
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2055,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf bacterial spot/bacterial-spot-of-tomato-7-638.jpg",
+    "true_label": "tomato__bacterial_spot",
+    "pred_a": "soybean__healthy",
+    "pred_b": "soybean__healthy",
+    "pred_c": "soybean__healthy",
+    "pred_d": "soybean__healthy",
+    "phase5_pred": "soybean__healthy",
+    "pixel_divergence_ab": {
+      "mae": 0.6332,
+      "mse": 1.8427,
+      "rmse": 1.3575,
+      "max_diff": 32.0,
+      "psnr_db": 45.48,
+      "pct_identical_pixels": 66.15,
+      "pct_different_pixels": 33.85
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 0.696774,
+      "mean_logit_delta": 0.277387,
+      "cosine_similarity": 0.999923
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2098,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf bacterial spot/patarea-bacteriana-frunzelor-pseudomonas-syringae-maculicola-31_5_2.jpg",
+    "true_label": "tomato__bacterial_spot",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.2324,
+      "mse": 15.1387,
+      "rmse": 3.8908,
+      "max_diff": 49.0,
+      "psnr_db": 36.33,
+      "pct_identical_pixels": 30.96,
+      "pct_different_pixels": 69.04
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.143471,
+      "mean_logit_delta": 0.344855,
+      "cosine_similarity": 0.999879
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2150,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf late blight/late-blight-tomato.jpg",
+    "true_label": "tomato__late_blight",
+    "pred_a": "corn__healthy",
+    "pred_b": "corn__healthy",
+    "pred_c": "corn__healthy",
+    "pred_d": "corn__healthy",
+    "phase5_pred": "corn__healthy",
+    "pixel_divergence_ab": {
+      "mae": 2.1084,
+      "mse": 9.7764,
+      "rmse": 3.1267,
+      "max_diff": 52.0,
+      "psnr_db": 38.23,
+      "pct_identical_pixels": 19.22,
+      "pct_different_pixels": 80.78
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.327753,
+      "mean_logit_delta": 0.457683,
+      "cosine_similarity": 0.999722
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2185,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf late blight/photo-2.jpg",
+    "true_label": "tomato__late_blight",
+    "pred_a": "strawberry__leaf_scorch",
+    "pred_b": "strawberry__leaf_scorch",
+    "pred_c": "strawberry__leaf_scorch",
+    "pred_d": "strawberry__leaf_scorch",
+    "phase5_pred": "strawberry__leaf_scorch",
+    "pixel_divergence_ab": {
+      "mae": 2.0838,
+      "mse": 9.8337,
+      "rmse": 3.1359,
+      "max_diff": 32.0,
+      "psnr_db": 38.2,
+      "pct_identical_pixels": 23.92,
+      "pct_different_pixels": 76.08
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.962033,
+      "mean_logit_delta": 0.747768,
+      "cosine_similarity": 0.999499
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2247,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf mosaic virus/tomato-leaves-260nw-670831669.jpg",
+    "true_label": "tomato__tomato_mosaic_virus",
+    "pred_a": "tomato__late_blight",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 1.5738,
+      "mse": 6.8394,
+      "rmse": 2.6152,
+      "max_diff": 42.0,
+      "psnr_db": 39.78,
+      "pct_identical_pixels": 34.74,
+      "pct_different_pixels": 65.26
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.009026,
+      "mean_logit_delta": 0.687997,
+      "cosine_similarity": 0.999287
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2262,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf yellow virus/072.jpg",
+    "true_label": "tomato__tomato_yellow_leaf_curl_virus",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 3.367,
+      "mse": 26.308,
+      "rmse": 5.1291,
+      "max_diff": 60.0,
+      "psnr_db": 33.93,
+      "pct_identical_pixels": 12.38,
+      "pct_different_pixels": 87.62
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.494156,
+      "mean_logit_delta": 0.504262,
+      "cosine_similarity": 0.999749
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2326,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato leaf yellow virus/TYLCV4.jpg",
+    "true_label": "tomato__tomato_yellow_leaf_curl_virus",
+    "pred_a": "corn__cercospora_gray_leaf_spot",
+    "pred_b": "corn__cercospora_gray_leaf_spot",
+    "pred_c": "corn__cercospora_gray_leaf_spot",
+    "pred_d": "corn__cercospora_gray_leaf_spot",
+    "phase5_pred": "corn__cercospora_gray_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.4075,
+      "mse": 12.1085,
+      "rmse": 3.4797,
+      "max_diff": 40.0,
+      "psnr_db": 37.3,
+      "pct_identical_pixels": 17.45,
+      "pct_different_pixels": 82.55
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 2.355461,
+      "mean_logit_delta": 0.734229,
+      "cosine_similarity": 0.998971
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2379,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato mold leaf/leaf_mold_tomato2x1200.jpg",
+    "true_label": "tomato__leaf_mold",
+    "pred_a": "tomato__tomato_yellow_leaf_curl_virus",
+    "pred_b": "tomato__tomato_yellow_leaf_curl_virus",
+    "pred_c": "tomato__tomato_yellow_leaf_curl_virus",
+    "pred_d": "tomato__tomato_yellow_leaf_curl_virus",
+    "phase5_pred": "tomato__tomato_yellow_leaf_curl_virus",
+    "pixel_divergence_ab": {
+      "mae": 2.3659,
+      "mse": 13.1109,
+      "rmse": 3.6209,
+      "max_diff": 45.0,
+      "psnr_db": 36.95,
+      "pct_identical_pixels": 22.27,
+      "pct_different_pixels": 77.73
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.84633,
+      "mean_logit_delta": 0.668285,
+      "cosine_similarity": 0.998789
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2381,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato mold leaf/leaf_mold_tomato4x1200.jpg",
+    "true_label": "tomato__leaf_mold",
+    "pred_a": "squash__powdery_mildew",
+    "pred_b": "tomato__late_blight",
+    "pred_c": "tomato__late_blight",
+    "pred_d": "tomato__late_blight",
+    "phase5_pred": "tomato__late_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.3872,
+      "mse": 11.7787,
+      "rmse": 3.432,
+      "max_diff": 34.0,
+      "psnr_db": 37.42,
+      "pct_identical_pixels": 20.51,
+      "pct_different_pixels": 79.49
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.308104,
+      "mean_logit_delta": 0.618966,
+      "cosine_similarity": 0.99957
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2444,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato Septoria leaf spot/6078710516023296.jpeg.jpg",
+    "true_label": "tomato__septoria_leaf_spot",
+    "pred_a": "tomato__septoria_leaf_spot",
+    "pred_b": "tomato__septoria_leaf_spot",
+    "pred_c": "tomato__septoria_leaf_spot",
+    "pred_d": "tomato__septoria_leaf_spot",
+    "phase5_pred": "tomato__septoria_leaf_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.861,
+      "mse": 23.1743,
+      "rmse": 4.814,
+      "max_diff": 67.0,
+      "psnr_db": 34.48,
+      "pct_identical_pixels": 21.46,
+      "pct_different_pixels": 78.54
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 3.713589,
+      "mean_logit_delta": 1.132872,
+      "cosine_similarity": 0.999408
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2448,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato Septoria leaf spot/66e7583ebe11cf0bd06435e4167bd4fd.jpg",
+    "true_label": "tomato__septoria_leaf_spot",
+    "pred_a": "peach__bacterial_spot",
+    "pred_b": "peach__bacterial_spot",
+    "pred_c": "peach__bacterial_spot",
+    "pred_d": "peach__bacterial_spot",
+    "phase5_pred": "peach__bacterial_spot",
+    "pixel_divergence_ab": {
+      "mae": 2.0771,
+      "mse": 14.1978,
+      "rmse": 3.768,
+      "max_diff": 50.0,
+      "psnr_db": 36.61,
+      "pct_identical_pixels": 28.67,
+      "pct_different_pixels": 71.33
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.078672,
+      "mean_logit_delta": 0.361527,
+      "cosine_similarity": 0.99976
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  },
+  {
+    "sample_index": 2492,
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/train/Tomato Septoria leaf spot/septoria-lycopersici-ascomycota-common-fungal-leaf-disease-of-tomato-picture-id128110611.jpg",
+    "true_label": "tomato__septoria_leaf_spot",
+    "pred_a": "tomato__early_blight",
+    "pred_b": "tomato__early_blight",
+    "pred_c": "tomato__early_blight",
+    "pred_d": "tomato__early_blight",
+    "phase5_pred": "tomato__early_blight",
+    "pixel_divergence_ab": {
+      "mae": 2.3713,
+      "mse": 18.9283,
+      "rmse": 4.3507,
+      "max_diff": 64.0,
+      "psnr_db": 35.36,
+      "pct_identical_pixels": 29.3,
+      "pct_different_pixels": 70.7
+    },
+    "pixel_divergence_bc": {
+      "mae": 0.0,
+      "mse": 0.0,
+      "rmse": 0.0,
+      "max_diff": 0.0,
+      "psnr_db": 100.0,
+      "pct_identical_pixels": 100.0,
+      "pct_different_pixels": 0.0
+    },
+    "logit_divergence_ab": {
+      "max_logit_delta": 1.554901,
+      "mean_logit_delta": 0.685086,
+      "cosine_similarity": 0.999749
+    },
+    "logit_divergence_bc": {
+      "max_logit_delta": 0.0,
+      "mean_logit_delta": 0.0,
+      "cosine_similarity": 1.0
+    }
+  }
+]

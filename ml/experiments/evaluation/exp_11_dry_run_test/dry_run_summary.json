@@ -1,0 +1,233 @@
+[
+  {
+    "sample_id": "sample_01_healthy_green",
+    "sample_name": "Apple Leaf (Single Green Leaf)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Apple leaf/20180511_090912-14gtw8a-e1526047952754.jpg",
+    "native_dimensions": "2988x5312",
+    "working_dimensions": "288x512",
+    "execution_time_sec": 0.4189,
+    "provenance": "GRABCUT_COMPLETED",
+    "fallback_reason": "NONE",
+    "trimap_distribution": {
+      "GC_BGD_definite_bg_pct": 14.66,
+      "GC_FGD_definite_fg_pct": 16.07,
+      "GC_PR_BGD_probable_bg_pct": 43.0,
+      "GC_PR_FGD_probable_fg_pct": 26.26,
+      "definite_fg_seed_pixel_count": 23702
+    },
+    "infilling_metrics": {
+      "num_infilled_holes": 2,
+      "infilled_pixels_sum": 2
+    },
+    "cleanup_metrics": {
+      "removed_noise_components": 0
+    },
+    "is_feasible": true,
+    "structural_status": "STRUCTURALLY_FEASIBLE",
+    "structural_flags": [],
+    "validation_status_str": "STRUCTURALLY_FEASIBLE",
+    "metrics_baseline": {
+      "fg_area": 50723,
+      "coverage_pct": 34.4,
+      "num_components": 2,
+      "largest_area": 42178,
+      "lcc_ratio": 0.8315,
+      "centroid": [
+        138.33,
+        243.52
+      ],
+      "centroid_dist_norm": 0.0233,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 2
+    },
+    "metrics_raw_cut": {
+      "fg_area": 54238,
+      "coverage_pct": 36.78,
+      "num_components": 1,
+      "largest_area": 54238,
+      "lcc_ratio": 1.0,
+      "centroid": [
+        129.52,
+        210.16
+      ],
+      "centroid_dist_norm": 0.0818,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "metrics_cleaned": {
+      "fg_area": 54238,
+      "coverage_pct": 36.78,
+      "num_components": 1,
+      "largest_area": 54238,
+      "lcc_ratio": 1.0,
+      "centroid": [
+        129.52,
+        210.16
+      ],
+      "centroid_dist_norm": 0.0818,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "tile_path": "ml/experiments/evaluation/exp_11_dry_run_test\\sample_01_healthy_green_audit_comparison_tile.png"
+  },
+  {
+    "sample_id": "sample_02_yellow_brown_lesions",
+    "sample_name": "Corn Rust Leaf (Brown/Yellow Pustules)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Corn rust leaf/0796.39maizerust.jpg",
+    "native_dimensions": "432x287",
+    "working_dimensions": "512x340",
+    "execution_time_sec": 1.7618,
+    "provenance": "GRABCUT_COMPLETED",
+    "fallback_reason": "NONE",
+    "trimap_distribution": {
+      "GC_BGD_definite_bg_pct": 15.98,
+      "GC_FGD_definite_fg_pct": 11.16,
+      "GC_PR_BGD_probable_bg_pct": 17.28,
+      "GC_PR_FGD_probable_fg_pct": 55.59,
+      "definite_fg_seed_pixel_count": 19428
+    },
+    "infilling_metrics": {
+      "num_infilled_holes": 4,
+      "infilled_pixels_sum": 12
+    },
+    "cleanup_metrics": {
+      "removed_noise_components": 17
+    },
+    "is_feasible": true,
+    "structural_status": "STRUCTURALLY_FEASIBLE",
+    "structural_flags": [],
+    "validation_status_str": "STRUCTURALLY_FEASIBLE",
+    "metrics_baseline": {
+      "fg_area": 86728,
+      "coverage_pct": 49.82,
+      "num_components": 6,
+      "largest_area": 86613,
+      "lcc_ratio": 0.9987,
+      "centroid": [
+        261.62,
+        165.32
+      ],
+      "centroid_dist_norm": 0.0119,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "metrics_raw_cut": {
+      "fg_area": 75483,
+      "coverage_pct": 43.36,
+      "num_components": 18,
+      "largest_area": 75391,
+      "lcc_ratio": 0.9988,
+      "centroid": [
+        249.73,
+        167.12
+      ],
+      "centroid_dist_norm": 0.0112,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "metrics_cleaned": {
+      "fg_area": 75391,
+      "coverage_pct": 43.31,
+      "num_components": 1,
+      "largest_area": 75391,
+      "lcc_ratio": 1.0,
+      "centroid": [
+        249.73,
+        167.12
+      ],
+      "centroid_dist_norm": 0.0112,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "tile_path": "ml/experiments/evaluation/exp_11_dry_run_test\\sample_02_yellow_brown_lesions_audit_comparison_tile.png"
+  },
+  {
+    "sample_id": "sample_03_difficult_field_image",
+    "sample_name": "Tomato Late Blight (Complex Field Foliage)",
+    "image_path": "ml/data/raw/plantdoc/PlantDoc-Dataset/test/Tomato leaf late blight/110822-206-Tomato-blight.jpg",
+    "native_dimensions": "750x499",
+    "working_dimensions": "512x341",
+    "execution_time_sec": 1.3474,
+    "provenance": "GRABCUT_COMPLETED",
+    "fallback_reason": "NONE",
+    "trimap_distribution": {
+      "GC_BGD_definite_bg_pct": 15.95,
+      "GC_FGD_definite_fg_pct": 7.35,
+      "GC_PR_BGD_probable_bg_pct": 16.82,
+      "GC_PR_FGD_probable_fg_pct": 59.88,
+      "definite_fg_seed_pixel_count": 12833
+    },
+    "infilling_metrics": {
+      "num_infilled_holes": 6,
+      "infilled_pixels_sum": 7
+    },
+    "cleanup_metrics": {
+      "removed_noise_components": 6
+    },
+    "is_feasible": true,
+    "structural_status": "STRUCTURALLY_FEASIBLE",
+    "structural_flags": [],
+    "validation_status_str": "STRUCTURALLY_FEASIBLE",
+    "metrics_baseline": {
+      "fg_area": 75204,
+      "coverage_pct": 43.07,
+      "num_components": 3,
+      "largest_area": 75202,
+      "lcc_ratio": 1.0,
+      "centroid": [
+        282.0,
+        156.77
+      ],
+      "centroid_dist_norm": 0.0478,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "metrics_raw_cut": {
+      "fg_area": 55500,
+      "coverage_pct": 31.79,
+      "num_components": 7,
+      "largest_area": 55492,
+      "lcc_ratio": 0.9999,
+      "centroid": [
+        307.13,
+        141.28
+      ],
+      "centroid_dist_norm": 0.0957,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "metrics_cleaned": {
+      "fg_area": 55492,
+      "coverage_pct": 31.78,
+      "num_components": 1,
+      "largest_area": 55492,
+      "lcc_ratio": 1.0,
+      "centroid": [
+        307.13,
+        141.28
+      ],
+      "centroid_dist_norm": 0.0957,
+      "num_holes": 0,
+      "hole_area_sum": 0,
+      "hole_ratio": 0.0,
+      "components_ge_100": 1
+    },
+    "tile_path": "ml/experiments/evaluation/exp_11_dry_run_test\\sample_03_difficult_field_image_audit_comparison_tile.png"
+  }
+]

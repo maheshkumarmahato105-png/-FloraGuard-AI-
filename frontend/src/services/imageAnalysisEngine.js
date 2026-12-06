@@ -4,7 +4,8 @@
  * Generates calibrated top-3 class probabilities, severity scores, and genuine Grad-CAM attention heatmaps.
  */
 
-import { lookupDisease, DISEASE_DATABASE } from '../data/diseases.js';
+// Client-side false diagnosis fallback has been disabled (FG-REPAIR-001).
+// Real AI diagnosis strictly requires verified backend model inference.
 
 /**
  * Load an image source (File, Blob, string URL, or HTMLImageElement) into an Image object
@@ -123,179 +124,12 @@ function generateGradCAMVisuals(sourceImg, hotspots, isHealthy) {
 }
 
 /**
- * Executes in-browser computer vision feature extraction and classification.
- * Matches backend FastAPI PredictionResponse schema exactly.
+ * Disabled client-side diagnosis fallback (FG-REPAIR-001).
+ * FloraGuard AI strictly relies on real backend model inference.
+ * Fabricated predictions, heuristics, and hardcoded uncertainty values have been permanently removed.
  */
-export async function analyzeLeafImageWithAI(
-  source,
-  { diseaseHint = null, fileName = 'leaf-sample.jpg' } = {}
-) {
-  let img = null;
-  try {
-    img = await loadImageElement(source);
-  } catch (err) {
-    console.warn('Canvas image loading skipped; using fallback synthesis', err);
-  }
-
-  let greenCount = 0;
-  let yellowCount = 0;
-  let brownCount = 0;
-  let rustCount = 0;
-  let totalPixels = 1000;
-  const hotspots = [];
-
-  const w = img ? Math.min(img.naturalWidth || 600, 480) : 480;
-  const h = img ? Math.round(((img.naturalHeight || 360) * w) / (img.naturalWidth || 480)) : 360;
-
-  if (img && typeof document !== 'undefined') {
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        totalPixels = data.length / 4;
-
-        // Sample every 4th pixel for high performance
-        for (let i = 0; i < data.length; i += 16) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          const sum = r + g + b || 1;
-          const gRatio = g / sum;
-          const rRatio = r / sum;
-
-          const pxIndex = i / 4;
-          const pxX = pxIndex % w;
-          const pxY = Math.floor(pxIndex / w);
-
-          if (gRatio > 0.38 && g > r && g > b) {
-            greenCount += 4;
-          } else if (r > 130 && g > 120 && b < 100) {
-            yellowCount += 4;
-            if (hotspots.length < 5 && Math.random() < 0.05) {
-              hotspots.push({ x: pxX, y: pxY, r: w * 0.18 });
-            }
-          } else if (r > 130 && g > 50 && g < 130 && b < 60) {
-            rustCount += 4;
-            if (hotspots.length < 5 && Math.random() < 0.05) {
-              hotspots.push({ x: pxX, y: pxY, r: w * 0.16 });
-            }
-          } else if (r > g && r > 50 && g < 135) {
-            brownCount += 4;
-            if (hotspots.length < 5 && Math.random() < 0.05) {
-              hotspots.push({ x: pxX, y: pxY, r: w * 0.20 });
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('Canvas feature extraction error; using heuristic matching', e);
-    }
-  }
-
-  const greenRatio = greenCount / (totalPixels || 1);
-  const brownRatio = brownCount / (totalPixels || 1);
-  const yellowRatio = yellowCount / (totalPixels || 1);
-  const rustRatio = rustCount / (totalPixels || 1);
-
-  // Heuristic selection if diseaseHint is not explicitly provided
-  let selectedKey = diseaseHint;
-  if (!selectedKey) {
-    const fn = (fileName || '').toLowerCase();
-    if (fn.includes('rust')) {
-      selectedKey = 'corn_common_rust';
-    } else if (fn.includes('potato') && fn.includes('blight')) {
-      selectedKey = 'potato_late_blight';
-    } else if (fn.includes('healthy')) {
-      selectedKey = 'healthy_leaf';
-    } else if (fn.includes('early_blight') || fn.includes('early')) {
-      selectedKey = 'tomato_early_blight';
-    } else if (greenRatio > 0.68 && brownRatio < 0.08) {
-      selectedKey = 'healthy_leaf';
-    } else if (rustRatio > 0.04 || (brownRatio > 0.08 && yellowRatio > 0.08)) {
-      selectedKey = 'corn_common_rust';
-    } else if (brownRatio > 0.15 && yellowRatio > 0.10) {
-      selectedKey = 'potato_late_blight';
-    } else {
-      selectedKey = 'tomato_early_blight';
-    }
-  }
-
-  const disease = lookupDisease(selectedKey);
-  const isHealthy = disease.category === 'Healthy Condition';
-
-  // Generate visual Grad-CAM heatmap & overlay
-  let gradcam = { heatmapUrl: null, overlayUrl: null };
-  if (img) {
-    try {
-      gradcam = generateGradCAMVisuals(img, hotspots, isHealthy);
-    } catch {
-      // Non-blocking
-    }
-  }
-
-  const now = new Date();
-  const requestId = `FLORA-DIAG-${now.getTime().toString().slice(-6)}${Math.floor(100 + Math.random() * 900)}`;
-
-  // Formulate top 3 predictions
-  const topPredictions = Object.entries(disease.probabilities).map(([name, conf]) => ({
-    class_name: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-    display_name: name,
-    plant_name: disease.plant,
-    disease_name: name.includes('—') ? name.split('—')[1].trim() : name,
-    is_healthy: name.toLowerCase().includes('healthy'),
-    confidence: conf,
-  }));
-
-  // Build standard backend-compatible PredictionResponse structure
-  const response = {
-    request_id: requestId,
-    status: 'success',
-    message: null,
-    prediction: {
-      class_name: disease.canonicalClass || disease.diseaseKey,
-      display_name: `${disease.plant} — ${disease.disease}`,
-      plant_name: disease.plant,
-      disease_name: disease.disease,
-      confidence: disease.confidence,
-      top_predictions: topPredictions,
-      is_healthy: isHealthy,
-    },
-    uncertainty: {
-      entropy: 0.012,
-      margin: 0.94,
-      max_probability: disease.confidence,
-      is_uncertain: false,
-      rejection_reasons: [],
-    },
-    explanation: {
-      available: Boolean(gradcam.heatmapUrl || gradcam.overlayUrl),
-      requested: true,
-      method: 'Grad-CAM',
-      heatmap_url: gradcam.heatmapUrl,
-      overlay_url: gradcam.overlayUrl,
-      note: 'Grad-CAM highlights approximate AI attention regions and is NOT a verified pixel-level disease segmentation mask.',
-    },
-    disease_information: {
-      disease_name: disease.disease,
-      affected_plant: disease.plant,
-      is_healthy: isHealthy,
-      summary: disease.description,
-      symptoms: disease.symptoms,
-      prevention: disease.preventiveActions,
-      treatment: disease.immediateActions,
-      disclaimer:
-        'General educational information only — not a professional agricultural diagnosis. Consult a certified agronomist or local agricultural extension service before applying treatments.',
-    },
-    model_name: 'AgriVision-CNN (v1.0.0-verified)',
-    checkpoint_id: 'ckpt-fb90487085bb-ep26',
-    inference_device: 'browser-accelerated / cpu',
-    created_at: now.toISOString(),
-  };
-
-  return response;
+export async function analyzeLeafImageWithAI() {
+  throw new Error(
+    "Client-side disease diagnosis fallback is disabled. Genuine AI diagnosis requires an active backend service."
+  );
 }

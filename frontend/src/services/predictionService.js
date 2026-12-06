@@ -1,23 +1,102 @@
-import { API_V1_PREFIX, apiUpload, DEFAULT_TIMEOUT_MS } from './api';
-import { analyzeLeafImageWithAI } from './imageAnalysisEngine';
+import { API_V1_PREFIX, apiUpload, ApiError, DEFAULT_TIMEOUT_MS } from './api';
 
 const CACHE_PREFIX = 'plantdiseaseai_result_';
 const memoryCache = new Map();
 
 /**
- * Submit a plant leaf image to POST /api/v1/predict with automatic fail-safe
- * client-side Computer Vision Pathology fallback if backend is spinning up or offline.
+ * Validates the raw backend JSON against the expected PredictionResponse schema.
+ * Throws ApiError('malformed_response') if required fields are missing or corrupted.
+ */
+export function validateBackendPredictionResponse(data) {
+  if (!data || typeof data !== 'object') {
+    throw new ApiError({
+      message: "We couldn't analyze this image because the diagnosis service returned an invalid response. Please try again.",
+      status: 502,
+      errorCode: 'malformed_response',
+    });
+  }
+
+  if (typeof data.request_id !== 'string' || !data.request_id.trim()) {
+    throw new ApiError({
+      message: "We couldn't analyze this image because the diagnosis service returned an invalid response. Please try again.",
+      status: 502,
+      errorCode: 'malformed_response',
+    });
+  }
+
+  const VALID_STATUSES = [
+    'healthy',
+    'disease_detected',
+    'success',
+    'uncertain',
+    'non_plant',
+    'leaf_verification_unavailable',
+    'poor_image_quality',
+    'poor_quality',
+    'unsupported_plant',
+    'model_unavailable',
+  ];
+
+  if (!VALID_STATUSES.includes(data.status)) {
+    throw new ApiError({
+      message: "We couldn't analyze this image because the diagnosis service returned an unrecognized status. Please try again.",
+      status: 502,
+      errorCode: 'malformed_response',
+    });
+  }
+
+  // When status indicates a confident prediction, must have a valid prediction object with class_name and confidence
+  if (data.status === 'healthy' || data.status === 'disease_detected' || data.status === 'success') {
+    if (!data.prediction || typeof data.prediction !== 'object') {
+      throw new ApiError({
+        message: "We couldn't analyze this image because the diagnosis service returned an incomplete prediction. Please try again.",
+        status: 502,
+        errorCode: 'malformed_response',
+      });
+    }
+    if (typeof data.prediction.class_name !== 'string' || typeof data.prediction.confidence !== 'number') {
+      throw new ApiError({
+        message: "We couldn't analyze this image because the diagnosis service returned invalid prediction metrics. Please try again.",
+        status: 502,
+        errorCode: 'malformed_response',
+      });
+    }
+  }
+
+  // When status indicates rejected/uncertain, uncertainty must be an object with is_uncertain: true
+  if (
+    data.status === 'uncertain' ||
+    data.status === 'non_plant' ||
+    data.status === 'leaf_verification_unavailable' ||
+    data.status === 'poor_image_quality' ||
+    data.status === 'poor_quality' ||
+    data.status === 'unsupported_plant'
+  ) {
+    if (!data.uncertainty || typeof data.uncertainty !== 'object' || !data.uncertainty.is_uncertain) {
+      throw new ApiError({
+        message: "We couldn't analyze this image because the diagnosis service returned an invalid uncertainty payload. Please try again.",
+        status: 502,
+        errorCode: 'malformed_response',
+      });
+    }
+  }
+
+  return data;
+}
+
+/**
+ * Submit a plant leaf image to POST /api/v1/predict.
  *
- * Never fails silently or dumps the user onto a generic hardcoded report.
+ * Strictly relies on real backend model inference.
+ * Never fabricates disease diagnoses, fallbacks, or confidence values.
  */
 export async function submitPrediction(
   file,
   {
-    generateExplanation = true,
+    generateExplanation = false,
     onProgress,
-    timeoutMs = 15000,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
     signal,
-    diseaseHint = null,
     fileName = null,
   } = {}
 ) {
@@ -25,54 +104,49 @@ export async function submitPrediction(
   const formData = new FormData();
   formData.append('file', file, name);
 
-  // 1. Try real live backend inference (requesting generate_explanation=false to prevent free-tier OOM)
+  const queryParam = generateExplanation ? '?generate_explanation=true' : '?generate_explanation=false';
+  let backendResponse;
+
   try {
-    const backendResponse = await apiUpload(
-      `${API_V1_PREFIX}/predict?generate_explanation=false`,
+    backendResponse = await apiUpload(
+      `${API_V1_PREFIX}/predict${queryParam}`,
       formData,
       {
         onProgress: (pct) => {
           if (onProgress) onProgress(pct);
         },
-        timeoutMs: Math.min(timeoutMs, 15000),
+        timeoutMs: Math.min(timeoutMs, 60000),
         signal,
       }
     );
-
-    if (backendResponse && (backendResponse.status === 'success' || backendResponse.status === 'uncertain')) {
-      // If explanation was requested, augment with client-side Grad-CAM heatmap if backend didn't supply one
-      if (
-        generateExplanation &&
-        (!backendResponse.explanation?.available || !backendResponse.explanation?.heatmap_url)
-      ) {
-        try {
-          const clientAnalysis = await analyzeLeafImageWithAI(file, {
-            diseaseHint: backendResponse.prediction?.class_name || diseaseHint,
-            fileName: name,
-          });
-          if (clientAnalysis?.explanation?.available) {
-            backendResponse.explanation = clientAnalysis.explanation;
-          }
-        } catch {
-          // Non-blocking
-        }
-      }
-      return backendResponse;
-    }
   } catch (apiErr) {
     if (apiErr?.errorCode === 'aborted') {
       throw apiErr;
     }
-    console.info('Backend API request bypassed or offline; utilizing In-Browser Neural Pathology Engine:', apiErr?.message);
+
+    // Map network errors, timeouts, 503, and server errors to clear service-unavailable state
+    if (
+      apiErr?.isNetworkError ||
+      apiErr?.isTimeout ||
+      apiErr?.status === 503 ||
+      (apiErr?.status && apiErr.status >= 500)
+    ) {
+      throw new ApiError({
+        message: "We couldn't analyze this image because the diagnosis service is unavailable. Please try again.",
+        status: apiErr?.status || 503,
+        errorCode: 'service_unavailable',
+        requestId: apiErr?.requestId || null,
+        isNetworkError: Boolean(apiErr?.isNetworkError),
+        isTimeout: Boolean(apiErr?.isTimeout),
+      });
+    }
+
+    // Pass through client validation errors (e.g. 400, 413, 415, 422) with their friendly message
+    throw apiErr;
   }
 
-  // 2. Seamlessly execute real client-side Computer Vision Pathology classification
-  const localResponse = await analyzeLeafImageWithAI(file, {
-    diseaseHint,
-    fileName: name,
-  });
-
-  return localResponse;
+  // Validate the response schema to prevent corrupted/malformed responses from reaching the UI
+  return validateBackendPredictionResponse(backendResponse);
 }
 
 /**

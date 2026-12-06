@@ -1,0 +1,14 @@
+condition_id,condition_name,total_samples,correct_predictions,accuracy_pct,accuracy_display_pct,sum_f1_unrounded,macro_f1_28_classes_pct,macro_f1_true_38_classes_pct,macro_f1_sklearn_default_pct,sklearn_union_denominator_K,potato_healthy_prediction_count,discrepancy_sklearn_vs_true_38_pct
+C01_baseline_historical,Historical Baseline (Exp-6B Pipeline D),2554,236,9.2404,9.24%,2.090278,7.4653,5.5007,5.5007,38,1,0.0
+C02_geom_direct_resize,Direct Resize (Squash / Stretch),2554,252,9.8669,9.87%,2.194856,7.8388,5.7759,5.932,37,0,0.1561
+C03_geom_center_crop,Center Square Crop + Resize,2554,271,10.6108,10.61%,2.396179,8.5578,6.3057,6.3057,38,1,0.0
+C04_geom_reflect_pad,Aspect-Preserving Reflection Pad,2554,226,8.8489,8.85%,1.892789,6.76,4.981,5.1156,37,0,0.1346
+C05_photo_brightness_0_90,Mild Darkening (Brightness x0.90),2554,236,9.2404,9.24%,2.198684,7.8524,5.786,5.9424,37,0,0.1564
+C06_photo_brightness_1_10,Mild Brightening (Brightness x1.10),2554,221,8.6531,8.65%,2.006905,7.1675,5.2813,5.2813,38,1,0.0
+C07_photo_contrast_0_90,Mild Contrast Reduction (Contrast x0.90),2554,234,9.1621,9.16%,2.07993,7.4283,5.4735,5.6214,37,0,0.1479
+C08_photo_contrast_1_10,Mild Contrast Increase (Contrast x1.10),2554,214,8.379,8.38%,1.931614,6.8986,5.0832,5.0832,38,1,0.0
+C09_photo_saturation_0_80,Mild Desaturation (Color x0.80),2554,237,9.2796,9.28%,2.160026,7.7144,5.6843,5.8379,37,0,0.1536
+C10_photo_saturation_1_20,Mild Saturation Increase (Color x1.20),2554,215,8.4182,8.42%,1.948134,6.9576,5.1267,5.1267,38,1,0.0
+C11_opt_gaussian_blur_r1,Mild Gaussian Blur (Radius 1.0),2554,220,8.6139,8.61%,1.961091,7.0039,5.1608,5.3002,37,0,0.1395
+C12_opt_jpeg_q80,Mild JPEG Compression (Q=80),2554,229,8.9663,8.97%,2.065363,7.3763,5.4352,5.5821,37,0,0.1469
+C13_raw_standard_control,Raw Image + Standard Preprocessing (Matched Control),2554,219,8.5748,8.57%,1.954019,6.9786,5.1422,5.2811,37,0,0.139

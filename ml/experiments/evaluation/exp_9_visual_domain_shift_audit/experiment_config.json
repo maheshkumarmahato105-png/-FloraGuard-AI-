@@ -1,0 +1,28 @@
+{
+  "experiment_id": "exp_9_visual_domain_shift_audit",
+  "description": "PlantVillage vs PlantDoc quantitative and visual domain-shift audit",
+  "timestamp_utc": "2026-11-21T18:48:49Z",
+  "seed": 42,
+  "sample_cap_per_class": 50,
+  "bootstrap_rounds": 1000,
+  "total_sampled_images": 2743,
+  "plantvillage_test_sampled": 1391,
+  "plantdoc_sampled": 1352,
+  "shared_classes_count": 28,
+  "duration_seconds": 74.57,
+  "artifacts_generated": [
+    "image_geometry_statistics.csv",
+    "color_illumination_statistics.csv",
+    "image_quality_statistics.csv",
+    "composition_statistics.csv",
+    "sample_manifest.csv",
+    "class_level_comparisons.csv",
+    "effect_size_rankings.csv",
+    "statistical_tests.json",
+    "visual_contact_sheets/contact_sheet_strong_mapping.png",
+    "visual_contact_sheets/contact_sheet_healthy_classes.png",
+    "visual_contact_sheets/contact_sheet_diseased_classes.png",
+    "visual_contact_sheets/contact_sheet_extreme_divergence.png",
+    "experiment_report.md"
+  ]
+}

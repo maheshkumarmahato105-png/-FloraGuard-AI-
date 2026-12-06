@@ -1,0 +1,21 @@
+dataset,metric,group_a_baseline,group_b_foliage_roi,delta_b_minus_a,group_b_with_fallback
+PlantVillage (Test),Total Evaluated Images,8123,8123.0,0,8123
+PlantVillage (Test),ROI Extraction Success Rate (%),N/A,100.0,N/A,100.0%
+PlantVillage (Test),Accepted Predictions,7711,7660.0,-51,7727
+PlantVillage (Test),Rejected Predictions,412,463.0,51,396
+PlantVillage (Test),Rejection Rate (%),5.07,5.7,0.63,4.88
+PlantVillage (Test),Accuracy on Accepted (%),99.81,99.79,-0.02,99.77
+PlantVillage (Test),Overall Exact Accuracy (% of all images),94.74,94.1,-0.64,94.9
+PlantVillage (Test),Healthy vs Diseased Binary Acc on Accepted (%),99.99,99.99,0.0,99.99
+PlantVillage (Test),High-Confidence Misclassifications (Conf >= 0.80),11,14.0,3,16
+PlantVillage (Test),Mean Inference Time per Image (ms),4.16,4.16,0.0,N/A
+PlantDoc (Test),Total Evaluated Images,236,236.0,0,236
+PlantDoc (Test),ROI Extraction Success Rate (%),N/A,99.58,N/A,100.0%
+PlantDoc (Test),Accepted Predictions,46,44.0,-2,52
+PlantDoc (Test),Rejected Predictions,190,192.0,2,184
+PlantDoc (Test),Rejection Rate (%),80.51,81.36,0.85,77.97
+PlantDoc (Test),Accuracy on Accepted (%),19.57,18.18,-1.39,17.31
+PlantDoc (Test),Overall Exact Accuracy (% of all images),3.81,3.39,-0.42,3.81
+PlantDoc (Test),Healthy vs Diseased Binary Acc on Accepted (%),95.65,88.64,-7.01,90.38
+PlantDoc (Test),High-Confidence Misclassifications (Conf >= 0.80),34,34.0,0,41
+PlantDoc (Test),Mean Inference Time per Image (ms),2.78,2.78,0.0,N/A

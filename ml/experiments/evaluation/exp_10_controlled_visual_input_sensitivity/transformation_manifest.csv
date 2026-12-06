@@ -1,0 +1,14 @@
+id,family,name,description,type,param
+C01_baseline_historical,Baseline,Historical Baseline (Exp-6B Pipeline D),Pre-materialized processed image from disk (reproducing Phase 5 / Exp-6B baseline).,baseline,
+C02_geom_direct_resize,Geometry,Direct Resize (Squash / Stretch),Direct bicubic resize to 224x224 without aspect-ratio preservation or letterboxing.,geometry,
+C03_geom_center_crop,Geometry,Center Square Crop + Resize,"Central 1:1 square crop from raw image, then bicubic resize to 224x224.",geometry,
+C04_geom_reflect_pad,Geometry,Aspect-Preserving Reflection Pad,Aspect-ratio-preserving bicubic resize with boundary reflection padding to 224x224.,geometry,
+C05_photo_brightness_0_90,Photometric,Mild Darkening (Brightness x0.90),"Raw image darkened by factor 0.90 via PIL ImageEnhance, then standard letterbox pad.",photometric,0.9
+C06_photo_brightness_1_10,Photometric,Mild Brightening (Brightness x1.10),"Raw image brightened by factor 1.10 via PIL ImageEnhance, then standard letterbox pad.",photometric,1.1
+C07_photo_contrast_0_90,Photometric,Mild Contrast Reduction (Contrast x0.90),"Raw image contrast reduced by factor 0.90 via PIL ImageEnhance, then standard letterbox pad.",photometric,0.9
+C08_photo_contrast_1_10,Photometric,Mild Contrast Increase (Contrast x1.10),"Raw image contrast increased by factor 1.10 via PIL ImageEnhance, then standard letterbox pad.",photometric,1.1
+C09_photo_saturation_0_80,Photometric,Mild Desaturation (Color x0.80),"Raw image color saturation reduced by factor 0.80 via PIL ImageEnhance, then standard letterbox pad.",photometric,0.8
+C10_photo_saturation_1_20,Photometric,Mild Saturation Increase (Color x1.20),"Raw image color saturation boosted by factor 1.20 via PIL ImageEnhance, then standard letterbox pad.",photometric,1.2
+C11_opt_gaussian_blur_r1,Quality,Mild Gaussian Blur (Radius 1.0),"Raw image filtered with mild Gaussian blur (radius=1.0), then standard letterbox pad.",quality,1.0
+C12_opt_jpeg_q80,Quality,Mild JPEG Compression (Q=80),"Raw image compressed in-memory via JPEG Q=80, reloaded, then standard letterbox pad.",quality,80.0
+C13_raw_standard_control,Control,Raw Image + Standard Preprocessing (Matched Control),"Raw image with standard constant letterbox padding (124, 116, 104) and bicubic resize (Exp-6B Pipeline A).",control,

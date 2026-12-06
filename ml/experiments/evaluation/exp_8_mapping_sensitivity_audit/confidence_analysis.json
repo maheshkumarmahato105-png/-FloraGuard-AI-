@@ -1,0 +1,18 @@
+{
+  "dataset_total": 2554,
+  "total_errors": 2318,
+  "baseline_accuracy": 0.0924,
+  "strong_mapping_accuracy": 0.1196,
+  "species_healthy_accuracy": 0.0331,
+  "broad_blight_accuracy": 0.1737,
+  "taxonomic_discrepancy_accuracy": 0.0455,
+  "absent_class_predictions": {
+    "total_predictions_for_absent_classes": 552,
+    "pct_of_entire_dataset": 21.61,
+    "dominant_absent_classes": {
+      "strawberry__leaf_scorch": 274,
+      "peach__bacterial_spot": 191,
+      "grape__esca_black_measles": 87
+    }
+  }
+}

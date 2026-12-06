@@ -1,0 +1,14 @@
+condition_id,condition_family,condition_name,accuracy_pct,accuracy_delta_vs_c01_pct,accuracy_delta_ci_95,prediction_agreement_with_c01_pct,changed_predictions_count,mcnemar_p_value,mean_confidence_delta_pct
+C01_baseline_historical,Baseline,Historical Baseline (Exp-6B Pipeline D),9.24,0.0,"[0.0%, 0.0%]",100.0,0,1.0,0.0
+C02_geom_direct_resize,Geometry,Direct Resize (Squash / Stretch),9.87,0.63,"[-0.235%, 1.566%]",60.77,1002,0.20811268307193256,3.041
+C03_geom_center_crop,Geometry,Center Square Crop + Resize,10.61,1.37,"[0.392%, 2.31%]",58.81,1052,0.007742773099516321,2.63
+C04_geom_reflect_pad,Geometry,Aspect-Preserving Reflection Pad,8.85,-0.39,"[-1.254%, 0.509%]",65.15,890,0.4299061750659041,2.737
+C05_photo_brightness_0_90,Photometric,Mild Darkening (Brightness x0.90),9.24,0.0,"[-0.548%, 0.548%]",84.22,403,0.887537083981715,0.104
+C06_photo_brightness_1_10,Photometric,Mild Brightening (Brightness x1.10),8.65,-0.59,"[-1.176%, -0.039%]",86.22,352,0.06835721272565036,0.31
+C07_photo_contrast_0_90,Photometric,Mild Contrast Reduction (Contrast x0.90),9.16,-0.08,"[-0.626%, 0.47%]",85.9,360,0.8936946693232326,0.318
+C08_photo_contrast_1_10,Photometric,Mild Contrast Increase (Contrast x1.10),8.38,-0.86,"[-1.41%, -0.352%]",86.1,355,0.0024367348089890124,0.588
+C09_photo_saturation_0_80,Photometric,Mild Desaturation (Color x0.80),9.28,0.04,"[-0.587%, 0.666%]",82.69,442,1.0,0.123
+C10_photo_saturation_1_20,Photometric,Mild Saturation Increase (Color x1.20),8.42,-0.82,"[-1.45%, -0.196%]",81.56,471,0.014550049247421962,0.404
+C11_opt_gaussian_blur_r1,Quality,Mild Gaussian Blur (Radius 1.0),8.61,-0.63,"[-1.176%, -0.078%]",87.71,314,0.03751400161554016,0.5
+C12_opt_jpeg_q80,Quality,Mild JPEG Compression (Q=80),8.97,-0.27,"[-0.705%, 0.157%]",90.68,238,0.2962698714842834,0.231
+C13_raw_standard_control,Control,Raw Image + Standard Preprocessing (Matched Control),8.57,-0.67,"[-1.135%, -0.196%]",89.55,267,0.008528852154051912,0.302

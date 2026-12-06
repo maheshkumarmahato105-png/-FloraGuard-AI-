@@ -1,0 +1,14 @@
+condition_id,condition_name,sample_count,reported_correct,verified_correct,reported_accuracy,verified_accuracy,accuracy_exact_match,reported_macro_f1,verified_macro_f1_38,verified_macro_f1_28_present,macro_f1_exact_match,reported_weighted_f1,verified_weighted_f1,reported_mean_conf,verified_mean_conf,reported_median_conf,verified_median_conf
+C01_baseline_historical,Historical Baseline (Exp-6B Pipeline D),2554,236,236,0.0924,0.0924,False,0.055,0.055,0.0747,False,0.0874,0.0874,0.8224,0.8224,0.9087,0.9087
+C02_geom_direct_resize,Direct Resize (Squash / Stretch),2554,252,252,0.0987,0.0987,False,0.0593,0.0593,0.0784,False,0.0934,0.0934,0.8528,0.8528,0.9512,0.9512
+C03_geom_center_crop,Center Square Crop + Resize,2554,271,271,0.1061,0.1061,False,0.0631,0.0631,0.0856,False,0.1011,0.1011,0.8487,0.8487,0.9418,0.9418
+C04_geom_reflect_pad,Aspect-Preserving Reflection Pad,2554,226,226,0.0885,0.0885,False,0.0512,0.0512,0.0676,False,0.0819,0.0819,0.8498,0.8498,0.9488,0.9487
+C05_photo_brightness_0_90,Mild Darkening (Brightness x0.90),2554,236,236,0.0924,0.0924,False,0.0594,0.0594,0.0785,False,0.0912,0.0912,0.8235,0.8235,0.915,0.915
+C06_photo_brightness_1_10,Mild Brightening (Brightness x1.10),2554,221,221,0.0865,0.0865,False,0.0528,0.0528,0.0717,False,0.0844,0.0844,0.8255,0.8255,0.9138,0.9138
+C07_photo_contrast_0_90,Mild Contrast Reduction (Contrast x0.90),2554,234,234,0.0916,0.0916,False,0.0562,0.0562,0.0743,False,0.0866,0.0866,0.8256,0.8256,0.9139,0.9139
+C08_photo_contrast_1_10,Mild Contrast Increase (Contrast x1.10),2554,214,214,0.0838,0.0838,False,0.0508,0.0508,0.069,False,0.0812,0.0812,0.8283,0.8283,0.9144,0.9144
+C09_photo_saturation_0_80,Mild Desaturation (Color x0.80),2554,237,237,0.0928,0.0928,False,0.0584,0.0584,0.0771,False,0.0889,0.0889,0.8237,0.8237,0.9146,0.9145
+C10_photo_saturation_1_20,Mild Saturation Increase (Color x1.20),2554,215,215,0.0842,0.0842,False,0.0513,0.0513,0.0696,False,0.0808,0.0808,0.8265,0.8265,0.9167,0.9167
+C11_opt_gaussian_blur_r1,Mild Gaussian Blur (Radius 1.0),2554,220,220,0.0861,0.0861,False,0.053,0.053,0.07,False,0.082,0.082,0.8274,0.8274,0.9165,0.9165
+C12_opt_jpeg_q80,Mild JPEG Compression (Q=80),2554,229,229,0.0897,0.0897,False,0.0558,0.0558,0.0738,False,0.0861,0.0861,0.8247,0.8247,0.9144,0.9144
+C13_raw_standard_control,Raw Image + Standard Preprocessing (Matched Control),2554,219,219,0.0857,0.0857,False,0.0528,0.0528,0.0698,False,0.0823,0.0823,0.8254,0.8254,0.9149,0.9148

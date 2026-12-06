@@ -22,7 +22,11 @@ class UncertaintyService:
         self.entropy_threshold = float(settings.entropy_threshold)
         self.min_margin_threshold = float(settings.min_margin_threshold)
 
-    def evaluate(self, probabilities: np.ndarray) -> Dict[str, Any]:
+    def evaluate(
+        self,
+        probabilities: np.ndarray,
+        raw_logits: Optional[np.ndarray] = None,
+    ) -> Dict[str, Any]:
         """Compute entropy, top-2 margin, max probability, and rejection decision."""
         probs = np.asarray(probabilities, dtype=np.float64)
         if probs.ndim != 1 or len(probs) == 0:
@@ -50,6 +54,20 @@ class UncertaintyService:
             reasons.append(
                 f"Top-2 probability margin ({margin:.3f}) is below minimum separation ({self.min_margin_threshold:.2f})."
             )
+
+        if raw_logits is not None:
+            max_logit = float(np.max(raw_logits))
+            # Stable log-sum-exp energy score: E(x) = -log(sum(exp(z_i)))
+            max_l = np.max(raw_logits)
+            lse = float(max_l + np.log(np.sum(np.exp(raw_logits - max_l))))
+            energy = -lse
+
+            # Calibrated on validation split: genuine leaves had max_logit mean 10.86 (min 2.39), energy < -2.39.
+            # Non-plants had max_logit mean -1.56, energy > 0.
+            if max_logit < 2.0 or energy > -2.0:
+                reasons.append(
+                    f"Model peak feature activation ({max_logit:.2f}, energy: {energy:.2f}) is below reliable threshold (minimum logit: 2.00). Input appears out-of-distribution."
+                )
 
         return {
             "entropy": round(entropy, 6),

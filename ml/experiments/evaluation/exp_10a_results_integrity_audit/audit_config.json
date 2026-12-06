@@ -1,0 +1,17 @@
+{
+  "experiment_id": "exp_10a_results_integrity_audit",
+  "description": "Independent results consistency and statistical integrity audit of Exp-10",
+  "timestamp_utc": "2026-11-21T19:35:22.194009+00:00",
+  "total_audited_samples": 2554,
+  "total_conditions_audited": 13,
+  "duration_seconds": 0.88,
+  "audit_artifacts_generated": [
+    "audit_report.md",
+    "metric_reconciliation.csv",
+    "independent_metric_verification.csv",
+    "all_condition_correctness_analysis.csv",
+    "paired_statistics_verification.csv",
+    "scientific_claim_audit.csv",
+    "audit_config.json"
+  ]
+}

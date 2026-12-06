@@ -1,0 +1,14 @@
+condition_id,condition_name,a_both_correct,b_c13_correct_cond_incorrect,c_c13_incorrect_cond_correct,d_both_incorrect,marginal_cond_correct_a_plus_c,marginal_c13_correct_a_plus_b,marginal_total_a_plus_b_plus_c_plus_d,recalculated_accuracy_pct,original_exp10_accuracy_pct,mathematical_identity_verified
+C01_baseline_historical,Historical Baseline (Exp-6B Pipeline D),209,10,27,2308,236,219,2554,9.2404,9.24,True
+C02_geom_direct_resize,Direct Resize (Squash / Stretch),170,49,82,2253,252,219,2554,9.8669,9.87,True
+C03_geom_center_crop,Center Square Crop + Resize,165,54,106,2229,271,219,2554,10.6108,10.61,True
+C04_geom_reflect_pad,Aspect-Preserving Reflection Pad,165,54,61,2274,226,219,2554,8.8489,8.85,True
+C05_photo_brightness_0_90,Mild Darkening (Brightness x0.90),207,12,29,2306,236,219,2554,9.2404,9.24,True
+C06_photo_brightness_1_10,Mild Brightening (Brightness x1.10),201,18,20,2315,221,219,2554,8.6531,8.65,True
+C07_photo_contrast_0_90,Mild Contrast Reduction (Contrast x0.90),209,10,25,2310,234,219,2554,9.1621,9.16,True
+C08_photo_contrast_1_10,Mild Contrast Increase (Contrast x1.10),198,21,16,2319,214,219,2554,8.379,8.38,True
+C09_photo_saturation_0_80,Mild Desaturation (Color x0.80),204,15,33,2302,237,219,2554,9.2796,9.28,True
+C10_photo_saturation_1_20,Mild Saturation Increase (Color x1.20),191,28,24,2311,215,219,2554,8.4182,8.42,True
+C11_opt_gaussian_blur_r1,Mild Gaussian Blur (Radius 1.0),200,19,20,2315,220,219,2554,8.6139,8.61,True
+C12_opt_jpeg_q80,Mild JPEG Compression (Q=80),217,2,12,2323,229,219,2554,8.9663,8.97,True
+C13_raw_standard_control,Raw Image + Standard Preprocessing (Matched Control),219,0,0,2335,219,219,2554,8.5748,8.57,True

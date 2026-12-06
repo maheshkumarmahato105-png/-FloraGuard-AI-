@@ -1,0 +1,32 @@
+{
+  "experiment_id": "exp_6b_raw_processed_controlled",
+  "description": "Controlled raw vs processed inference investigation isolating JPEG compression effects",
+  "timestamp_utc": "2026-11-21T18:05:56.822544+00:00",
+  "seed": 42,
+  "device": {
+    "device_type": "cuda",
+    "cuda_available": true,
+    "device_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "total_vram_mb": 8123.8,
+    "allocated_vram_mb": 0.0,
+    "reserved_vram_mb": 0.0
+  },
+  "checkpoint": {
+    "path": "ml/experiments/checkpoints/exp_a_agrivision_cnn/best_model.pth",
+    "epoch": 26,
+    "num_classes": 38
+  },
+  "dataset": {
+    "total_mapped_images": 2554,
+    "stratified_subset_size": 50,
+    "represented_classes_in_subset": 27,
+    "selection_strategy": "Proportional quota allocation by class prevalence with largest-remainder rounding and deterministic per-class seed"
+  },
+  "pipelines": {
+    "pipeline_a": "Raw image -> safe_load_rgb -> resize_and_pad_rgb (in-memory) -> ToTensor -> Normalize -> Model",
+    "pipeline_b": "Raw image -> safe_load_rgb -> resize_and_pad_rgb -> JPEG Q=95 in-memory -> reload -> ToTensor -> Normalize -> Model",
+    "pipeline_c": "Pre-materialized processed image from disk -> safe_load_rgb -> ToTensor -> Normalize -> Model",
+    "pipeline_d": "Phase 5 reproduction via PlantDiseaseDataset(use_processed=True, transform=get_eval_transform)"
+  },
+  "duration_seconds": 163.85
+}

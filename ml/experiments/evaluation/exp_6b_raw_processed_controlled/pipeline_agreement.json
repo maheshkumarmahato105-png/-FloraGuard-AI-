@@ -1,0 +1,91 @@
+{
+  "dataset_total_images": 2554,
+  "pairwise_agreements_all_2554": {
+    "A_vs_B (Raw vs JPEG95)": {
+      "agree_count": 2287,
+      "total": 2554,
+      "agreement_pct": 89.55,
+      "cohen_kappa": 0.8864
+    },
+    "B_vs_C (JPEG95 reload vs Disk processed)": {
+      "agree_count": 2554,
+      "total": 2554,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "C_vs_D (Disk processed vs Phase 5 Dataset)": {
+      "agree_count": 2554,
+      "total": 2554,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "B_vs_D (JPEG95 reload vs Phase 5 Dataset)": {
+      "agree_count": 2554,
+      "total": 2554,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "A_vs_D (Raw direct vs Phase 5 Dataset)": {
+      "agree_count": 2287,
+      "total": 2554,
+      "agreement_pct": 89.55,
+      "cohen_kappa": 0.8864
+    },
+    "D_vs_Phase5_CSV (Faithful reproduction check)": {
+      "agree_count": 2554,
+      "total": 2554,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "A_vs_Exp6A_CSV (Exp6A baseline check)": {
+      "agree_count": 2554,
+      "total": 2554,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    }
+  },
+  "pairwise_agreements_stratified_50": {
+    "A_vs_B (Raw vs JPEG95)": {
+      "agree_count": 44,
+      "total": 50,
+      "agreement_pct": 88.0,
+      "cohen_kappa": 0.8648
+    },
+    "B_vs_C (JPEG95 reload vs Disk processed)": {
+      "agree_count": 50,
+      "total": 50,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "C_vs_D (Disk processed vs Phase 5 Dataset)": {
+      "agree_count": 50,
+      "total": 50,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "B_vs_D (JPEG95 reload vs Phase 5 Dataset)": {
+      "agree_count": 50,
+      "total": 50,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "A_vs_D (Raw direct vs Phase 5 Dataset)": {
+      "agree_count": 44,
+      "total": 50,
+      "agreement_pct": 88.0,
+      "cohen_kappa": 0.8648
+    },
+    "D_vs_Phase5_CSV": {
+      "agree_count": 50,
+      "total": 50,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    },
+    "A_vs_Exp6A_CSV": {
+      "agree_count": 50,
+      "total": 50,
+      "agreement_pct": 100.0,
+      "cohen_kappa": 1.0
+    }
+  }
+}

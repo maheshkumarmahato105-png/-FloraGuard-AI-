@@ -101,10 +101,34 @@ export function Dashboard({ healthState }) {
       ]);
 
       if (predictionResult?.response?.request_id) {
+        const respStatus = predictionResult.response.status;
+        const isUncertain = respStatus === 'uncertain' || predictionResult.response.uncertainty?.is_uncertain;
+        let toastType = 'success';
+        let toastTitle = 'Pathology Analysis Complete';
+        let toastMsg = `Classified as ${predictionResult.response.prediction?.disease_name || 'Plant Leaf Analysis'}`;
+
+        if (respStatus === 'non_plant') {
+          toastType = 'error';
+          toastTitle = 'Non-Plant Image Detected';
+          toastMsg = 'The uploaded image does not contain a recognizable plant leaf.';
+        } else if (respStatus === 'poor_image_quality' || respStatus === 'poor_quality') {
+          toastType = 'warning';
+          toastTitle = 'Poor Image Quality';
+          toastMsg = 'The image is too blurry, dark, or low in contrast for reliable diagnosis.';
+        } else if (respStatus === 'leaf_verification_unavailable') {
+          toastType = 'warning';
+          toastTitle = 'Leaf Verification Unavailable';
+          toastMsg = 'Could not verify that the input is a suitable plant leaf.';
+        } else if (isUncertain) {
+          toastType = 'warning';
+          toastTitle = 'Uncertain Prediction';
+          toastMsg = 'The model rejected this sample due to uncertainty thresholds.';
+        }
+
         showToast({
-          type: 'success',
-          title: 'Pathology Analysis Complete',
-          message: `Classified as ${predictionResult.response.prediction?.disease_name || 'Plant Leaf Analysis'}`,
+          type: toastType,
+          title: toastTitle,
+          message: toastMsg,
         });
         navigate(`/results/${predictionResult.response.request_id}`, {
           state: {
@@ -113,13 +137,19 @@ export function Dashboard({ healthState }) {
             originalFileName: fileName || file?.name || 'leaf-sample.png',
           },
         });
+      } else {
+        showToast({
+          type: 'error',
+          title: 'Diagnosis Service Unavailable',
+          message: "We couldn't analyze this image because the diagnosis service is unavailable. Please try again.",
+        });
       }
     } catch (err) {
       console.error('Inference error:', err);
       showToast({
         type: 'error',
-        title: 'Analysis error',
-        message: 'Could not complete inference. Please try again.',
+        title: 'Diagnosis Service Unavailable',
+        message: "We couldn't analyze this image because the diagnosis service is unavailable. Please try again.",
       });
     } finally {
       setIsScanning(false);

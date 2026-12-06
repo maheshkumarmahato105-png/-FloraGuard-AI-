@@ -1,0 +1,3 @@
+condition_id,condition_name,accuracy,macro_f1_38_classes_exp10,macro_f1_28_present_classes_exp6b,macro_f1_scaling_ratio_28_over_38,weighted_f1,reconciliation_explanation
+C01_baseline_historical,Historical Baseline (Pipeline D),9.2404,5.5007,7.4653,5.5007,8.7356,Exp-10 macro-F1 averaged across all 38 classes (denominator 38); Exp-6B/Exp-8 averaged across 28 present classes (denominator 28). Predictions and accuracy are 100% identical.
+C13_raw_standard_control,Matched Raw Control (Pipeline A),8.5748,5.2811,6.9786,5.1422,8.2267,Exp-10 macro-F1 averaged across all 38 classes (5.28%); Exp-6B averaged across 28 present classes (6.98%). Predictions and accuracy are 100% identical.

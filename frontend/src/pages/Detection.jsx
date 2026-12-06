@@ -77,12 +77,33 @@ export function Detection({ healthState }) {
     }
 
     const isUncertain = enriched.response.status === 'uncertain';
+    const respStatus = enriched.response.status;
+    let toastType = 'success';
+    let toastTitle = 'Analysis complete';
+    let toastMsg = `Classified as ${enriched.response.prediction?.disease_name || 'Plant Leaf Analysis'}`;
+
+    if (respStatus === 'non_plant') {
+      toastType = 'error';
+      toastTitle = 'Non-Plant Image Detected';
+      toastMsg = 'The uploaded image does not contain a recognizable plant leaf.';
+    } else if (respStatus === 'poor_image_quality' || respStatus === 'poor_quality') {
+      toastType = 'warning';
+      toastTitle = 'Poor Image Quality';
+      toastMsg = 'The image is too blurry, dark, or low in contrast for reliable diagnosis.';
+    } else if (respStatus === 'leaf_verification_unavailable') {
+      toastType = 'warning';
+      toastTitle = 'Leaf Verification Unavailable';
+      toastMsg = 'Could not verify that the input is a suitable plant leaf.';
+    } else if (isUncertain) {
+      toastType = 'warning';
+      toastTitle = 'Uncertain prediction returned';
+      toastMsg = 'The model rejected this sample due to uncertainty thresholds.';
+    }
+
     addToast({
-      type: isUncertain ? 'warning' : 'success',
-      title: isUncertain ? 'Uncertain prediction returned' : 'Analysis complete',
-      message: isUncertain
-        ? 'The model rejected this sample due to uncertainty thresholds.'
-        : `Classified as ${enriched.response.prediction?.disease_name || 'Plant Leaf Analysis'}`,
+      type: toastType,
+      title: toastTitle,
+      message: toastMsg,
     });
 
     navigate(`/results/${encodeURIComponent(enriched.response.request_id)}`, {
@@ -194,19 +215,27 @@ export function Detection({ healthState }) {
             <div style={{ marginTop: 16 }}>
               <ErrorMessage
                 title={
-                  predictionError.status === 503
+                  predictionError.status === 503 && predictionError.errorCode === 'model_unavailable'
                     ? 'AI model unavailable (HTTP 503)'
-                    : predictionError.isTimeout
-                      ? 'Prediction request timed out'
-                      : predictionError.isNetworkError
-                        ? 'Backend unreachable'
-                        : 'Prediction failed'
+                    : predictionError.status === 503 || predictionError.errorCode === 'service_unavailable'
+                      ? 'Diagnosis service unavailable'
+                      : predictionError.isTimeout
+                        ? 'Prediction request timed out'
+                        : predictionError.isNetworkError
+                          ? 'Backend unreachable'
+                          : [400, 413, 415, 422].includes(predictionError.status)
+                            ? 'Invalid image'
+                            : 'Prediction failed'
                 }
                 message={predictionError.message}
                 recoveryHint={
-                  predictionError.status === 503
+                  predictionError.status === 503 && predictionError.errorCode === 'model_unavailable'
                     ? 'Ensure a trained AgriVision-CNN checkpoint is available in the backend configuration, then retry.'
-                    : 'Verify your image format and backend availability before trying again.'
+                    : predictionError.status === 503 || predictionError.errorCode === 'service_unavailable' || predictionError.isNetworkError || predictionError.isTimeout
+                      ? 'Please verify that the backend server is running and try again.'
+                      : [400, 413, 415, 422].includes(predictionError.status)
+                        ? 'Please choose a valid JPG, PNG, or WEBP plant leaf image within the size limit.'
+                        : 'Verify your image format and backend availability before trying again.'
                 }
                 onRetry={selectedFile ? handleAnalyze : undefined}
                 retryLabel="Retry analysis"

@@ -1,0 +1,7 @@
+subset_name,samples,pct_of_total_dataset,correct_count,error_count,pct_of_total_errors,accuracy,accuracy_ci_95,macro_precision,macro_recall,macro_f1,weighted_precision,weighted_recall,weighted_f1,represented_classes,mean_confidence,median_confidence
+Original Baseline (Complete Mapped PlantDoc),2554,100.0,236,2318,100.0,0.0924,"[8.18%, 10.34%]",0.1398,0.0849,0.0747,0.1637,0.0924,0.0874,28,0.8224,0.9086
+Category A — Strong / Exact Mapping,1430,55.99,171,1259,54.31,0.1196,"[10.35%, 13.64%]",0.1901,0.1154,0.1026,0.2171,0.1196,0.1116,16,0.819,0.9084
+Category B — Broad / Ambiguous Mapping,190,7.44,33,157,6.77,0.1737,"[12.11%, 22.64%]",1.0,0.1737,0.296,1.0,0.1737,0.296,1,0.8282,0.9168
+Category C — Taxonomic Discrepancy,88,3.45,4,84,3.62,0.0455,"[1.14%, 9.09%]",1.0,0.0455,0.087,1.0,0.0455,0.087,1,0.8087,0.877
+Category D — Species-only -> Healthy Assumption,846,33.12,28,818,35.29,0.0331,"[2.13%, 4.49%]",0.1274,0.0312,0.0442,0.1374,0.0331,0.0464,10,0.8284,0.9143
+Category E — Other / Unresolved,0,0.0,0,0,0.0,,N/A (N=0),,,,,,,0,,

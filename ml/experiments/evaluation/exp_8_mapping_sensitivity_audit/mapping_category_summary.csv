@@ -1,0 +1,6 @@
+category_code,category_name,sample_count,pct_of_dataset,correct_count,error_count,accuracy
+A,Category A — Strong / Exact Mapping,1430,55.99,171,1259,0.1196
+B,Category B — Broad / Ambiguous Mapping,190,7.44,33,157,0.1737
+C,Category C — Taxonomic Discrepancy,88,3.45,4,84,0.0455
+D,Category D — Species-only -> Healthy Assumption,846,33.12,28,818,0.0331
+E,Category E — Other / Unresolved,0,0.0,0,0,

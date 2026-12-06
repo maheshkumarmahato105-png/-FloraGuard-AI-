@@ -63,7 +63,18 @@ class DiseaseInformation(BaseModel):
 
 class PredictionResponse(BaseModel):
     request_id: str
-    status: Literal["success", "uncertain"]
+    status: Literal[
+        "healthy",
+        "disease_detected",
+        "success",
+        "uncertain",
+        "non_plant",
+        "leaf_verification_unavailable",
+        "poor_image_quality",
+        "poor_quality",
+        "unsupported_plant",
+        "model_unavailable",
+    ]
     message: Optional[str] = None
     prediction: Optional[PredictionDetail] = None
     uncertainty: UncertaintyMetrics

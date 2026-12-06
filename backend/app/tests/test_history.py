@@ -18,9 +18,21 @@ from backend.app.core.config import Settings
 from backend.app.main import create_app
 
 
+import cv2
+
+
 def _sample_jpeg() -> bytes:
+    arr = np.full((128, 128, 3), 30, dtype=np.uint8)
+    cv2.ellipse(arr, (64, 64), (45, 55), 15, 0, 360, (50, 150, 45), -1)
+    cv2.line(arr, (64, 15), (64, 113), (35, 110, 30), 2)
+    for y in range(25, 105, 15):
+        cv2.line(arr, (64, y), (35, y - 5), (40, 120, 35), 1)
+        cv2.line(arr, (64, y), (93, y - 5), (40, 120, 35), 1)
+    np.random.seed(42)
+    noise = np.random.randint(-10, 10, (128, 128, 3), dtype=np.int16)
+    arr = np.clip(arr.astype(np.int16) + noise, 0, 255).astype(np.uint8)
     buf = BytesIO()
-    Image.new("RGB", (128, 128), color=(30, 140, 40)).save(buf, format="JPEG")
+    Image.fromarray(arr).save(buf, format="JPEG", quality=92)
     return buf.getvalue()
 
 
@@ -51,12 +63,17 @@ def test_history_creation_pagination_filtering_and_deletion(tmp_path: Path):
             return p / p.sum()
 
         created_ids = []
-        for probs in (
-            _make_conf_probs(idx_tomato),
-            _make_conf_probs(idx_apple),
-            np.full(n_cls, 1.0 / n_cls, dtype=np.float64),
+        for probs, target in (
+            (_make_conf_probs(idx_tomato), idx_tomato),
+            (_make_conf_probs(idx_apple), idx_apple),
+            (np.full(n_cls, 1.0 / n_cls, dtype=np.float64), None),
         ):
-            ms.predict_tensor = lambda _t, p=probs: (np.zeros(n_cls), p)
+            if target is not None:
+                mock_lg = np.full(n_cls, -2.0, dtype=np.float64)
+                mock_lg[target] = 6.0
+            else:
+                mock_lg = np.zeros(n_cls)
+            ms.predict_tensor = lambda _t, lg=mock_lg, p=probs: (lg, p)
             r = client.post(
                 "/api/v1/predict",
                 files={"file": ("leaf.jpg", _sample_jpeg(), "image/jpeg")},

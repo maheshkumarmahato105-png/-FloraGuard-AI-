@@ -1,0 +1,36 @@
+{
+  "experiment_id": "exp_7_plantdoc_generalization_audit",
+  "description": "Comprehensive evidence-supported failure analysis of PlantDoc external generalization drop",
+  "timestamp_utc": "2026-11-21T18:22:35.008472+00:00",
+  "seed": 42,
+  "device": {
+    "device_type": "cuda",
+    "cuda_available": true,
+    "device_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "total_vram_mb": 8123.8,
+    "allocated_vram_mb": 0.0,
+    "reserved_vram_mb": 0.0
+  },
+  "checkpoint": {
+    "path": "ml/experiments/checkpoints/exp_a_agrivision_cnn/best_model.pth",
+    "epoch": 26,
+    "num_classes": 38
+  },
+  "dataset": {
+    "name": "external_plantdoc",
+    "total_mapped_images": 2554,
+    "mapped_classes_count": 28,
+    "missing_classes_count": 10
+  },
+  "artifacts_generated": [
+    "class_wise_metrics.csv",
+    "confusion_matrix.csv",
+    "normalized_confusion_matrix.csv",
+    "prediction_distribution.csv",
+    "confidence_analysis.json",
+    "mapping_audit.md",
+    "visual_audit_contact_sheets/",
+    "experiment_report.md"
+  ],
+  "duration_seconds": 18.36
+}

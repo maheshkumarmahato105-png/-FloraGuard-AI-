@@ -1,0 +1,55 @@
+{
+  "overall_samples": 2554,
+  "correct_samples": 236,
+  "incorrect_samples": 2318,
+  "accuracy_pct": 9.24,
+  "confidence_statistics": {
+    "correct_predictions": {
+      "mean": 0.8512,
+      "median": 0.964,
+      "std": 0.1987,
+      "iqr": 0.2546,
+      "percentiles": {
+        "p10": 0.5189,
+        "p25": 0.7434,
+        "p50": 0.964,
+        "p75": 0.998,
+        "p90": 1.0,
+        "p99": 1.0
+      }
+    },
+    "incorrect_predictions": {
+      "mean": 0.8195,
+      "median": 0.9037,
+      "std": 0.198,
+      "iqr": 0.3112,
+      "percentiles": {
+        "p10": 0.5027,
+        "p25": 0.6807,
+        "p50": 0.9037,
+        "p75": 0.9919,
+        "p90": 0.9997,
+        "p99": 1.0
+      }
+    }
+  },
+  "overconfidence_on_errors": {
+    "errors_conf_ge_80pct": {
+      "count": 1455,
+      "pct_of_errors": 62.77
+    },
+    "errors_conf_ge_90pct": {
+      "count": 1178,
+      "pct_of_errors": 50.82
+    },
+    "errors_conf_ge_95pct": {
+      "count": 957,
+      "pct_of_errors": 41.29
+    },
+    "errors_conf_ge_99pct": {
+      "count": 618,
+      "pct_of_errors": 26.66
+    }
+  },
+  "calibration_status": "Severe Miscalibration / Pathological Overconfidence under Domain Shift (50.8% of errors have >= 90% confidence)"
+}

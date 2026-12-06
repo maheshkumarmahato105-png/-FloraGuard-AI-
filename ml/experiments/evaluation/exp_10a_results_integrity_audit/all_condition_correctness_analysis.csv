@@ -1,0 +1,6 @@
+metric,count,percentage,scientific_interpretation
+Samples incorrect under ALL 13 conditions simultaneously,2137,83.67,"Persistent failure subset: feature representations fail regardless of framing, contrast, brightness, or resolution."
+Samples correct under ALL 13 conditions simultaneously,118,4.62,Unconditionally robust predictions: correctly identified under all visual perturbations.
+Samples correct under AT LEAST ONE condition,417,16.33,Total recoverable ceiling if an oracle selected the optimal visual representation per image.
+Samples whose correctness changes across conditions,299,11.71,"Input-sensitive subset: prediction outcome flips depending on framing, lighting, or crop."
+Minimum pairwise incorrect count d against C13,2229,87.27,"Clarifies the report's original 'over 2,220' claim: pairwise against control C13, at least 2,229 samples are mutually incorrect."
