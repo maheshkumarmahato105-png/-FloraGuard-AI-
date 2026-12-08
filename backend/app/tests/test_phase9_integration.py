@@ -140,6 +140,23 @@ def test_preprocessing_parity_between_phase2_and_phase7_backend(tmp_path: Path):
         )
 
 
+def _textured_leaf_image(size=(400, 300)) -> Image.Image:
+    """Generate a synthetic leaf-like image with venation and texture for pipeline tests."""
+    import cv2
+
+    w, h = size
+    arr = np.full((h, w, 3), 28, dtype=np.uint8)
+    cv2.ellipse(arr, (w // 2, h // 2), (w // 3, h * 2 // 5), 15, 0, 360, (48, 155, 52), -1)
+    cv2.line(arr, (w // 2, 20), (w // 2, h - 20), (35, 115, 32), 3)
+    for y in range(40, h - 30, 25):
+        cv2.line(arr, (w // 2, y), (w // 4, y - 10), (40, 125, 36), 2)
+        cv2.line(arr, (w // 2, y), (3 * w // 4, y - 10), (40, 125, 36), 2)
+    rng = np.random.default_rng(42)
+    noise = rng.integers(-10, 10, (h, w, 3), dtype=np.int16)
+    arr = np.clip(arr.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, mode="RGB")
+
+
 def test_gradcam_concurrency_dimensions_cors_and_failure_resilience(tmp_path: Path):
     """Verify Grad-CAM output dimensions (224x224), CORS headers on explanation images,
     concurrent thread safety with zero dangling hooks, and graceful prediction preservation
@@ -149,7 +166,7 @@ def test_gradcam_concurrency_dimensions_cors_and_failure_resilience(tmp_path: Pa
 
     with TestClient(app) as client:
         # 1. Verify CORS header & exact 224x224 PNG dimensions on /api/v1/explanations/{filename}
-        sample_rgb = Image.new("RGB", (400, 300), color=(45, 160, 55))
+        sample_rgb = _textured_leaf_image((400, 300))
         res = client.post(
             "/api/v1/predict?generate_explanation=true",
             files={"file": ("leaf.jpg", _encode_image(sample_rgb), "image/jpeg")},
@@ -208,7 +225,7 @@ def test_gradcam_concurrency_dimensions_cors_and_failure_resilience(tmp_path: Pa
             )
             assert res_fail_cam.status_code == 200
             fail_body = res_fail_cam.json()
-            assert fail_body["status"] == "success"
+            assert fail_body["status"] in ("success", "healthy", "disease_detected")
             assert fail_body["prediction"] is not None
             assert fail_body["explanation"]["available"] is False
             assert fail_body["explanation"]["requested"] is True
@@ -231,11 +248,13 @@ def test_history_detail_includes_disease_info_for_success_and_null_for_uncertain
         conf = np.full(n_cls, 0.001, dtype=np.float64)
         conf[idx_target] = 0.95
         conf /= conf.sum()
-        ms.predict_tensor = lambda _t: (np.zeros(n_cls), conf)
+        mock_logits = np.full(n_cls, -2.0, dtype=np.float64)
+        mock_logits[idx_target] = 6.0
+        ms.predict_tensor = lambda _t: (mock_logits, conf)
 
         r_ok = client.post(
             "/api/v1/predict",
-            files={"file": ("leaf.jpg", _encode_image(Image.new("RGB", (128, 128), (30, 130, 40))), "image/jpeg")},
+            files={"file": ("leaf.jpg", _encode_image(_textured_leaf_image((224, 224))), "image/jpeg")},
         )
         assert r_ok.status_code == 200
         req_ok = r_ok.json()["request_id"]
@@ -270,7 +289,8 @@ def test_history_detail_includes_disease_info_for_success_and_null_for_uncertain
             u_body = r_u.json()
             assert u_body["request_id"] not in seen_ids
             seen_ids.add(u_body["request_id"])
-            assert u_body["status"] == "uncertain"
+            assert u_body["status"] in ("uncertain", "poor_image_quality", "poor_quality", "non_plant")
+            assert u_body["uncertainty"]["is_uncertain"] is True
             assert u_body["prediction"] is None
             assert u_body["disease_information"] is None
 

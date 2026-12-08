@@ -23,7 +23,7 @@ function renderWithRoute(initialRoute = '/') {
   );
 }
 
-describe('Application rendering, routing, and responsive shell', () => {
+describe('Application rendering, routing, and responsive navigation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     systemService.getHealth.mockResolvedValue({
@@ -49,15 +49,6 @@ describe('Application rendering, routing, and responsive shell', () => {
       explanation_disclaimer: 'Approximate attention only.',
       image_retention_enabled: false,
     });
-    historyService.fetchDashboardSummary.mockResolvedValue({
-      totalScans: 0,
-      healthyCount: 0,
-      diseasedCount: 0,
-      uncertainCount: 0,
-      successTotal: 0,
-      statsSampled: false,
-      recentScans: [],
-    });
     historyService.listHistory.mockResolvedValue({
       total: 0,
       limit: 10,
@@ -66,33 +57,40 @@ describe('Application rendering, routing, and responsive shell', () => {
     });
   });
 
-  it('renders Dashboard with empty real history state and both desktop & mobile navigation', async () => {
+  it('renders Landing Page with hero CTA, transparency preview, and desktop/mobile navigation', async () => {
     renderWithRoute('/');
 
-    expect(screen.getByText('Plant Disease Detection Platform')).toBeInTheDocument();
-    expect(screen.getByLabelText('Primary sidebar navigation')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Healthy Plants Start With Early Detection\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Detect Plant Disease/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explore Diseases/i })).toBeInTheDocument();
+    expect(screen.getByLabelText('Primary navigation')).toBeInTheDocument();
     expect(screen.getByLabelText('Mobile bottom navigation')).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(screen.getByText('No plant scans recorded yet')).toBeInTheDocument();
-    });
-    expect(screen.getByText(/inference model checkpoint is not yet loaded/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Inference checkpoint not loaded on backend/i)).toBeInTheDocument();
   });
 
-  it('navigates between Dashboard, Detection, History, and Settings routes', async () => {
+  it('navigates across Home, Detect Disease, Disease Library, How It Works, Model Transparency, History, and Settings', async () => {
     const user = userEvent.setup();
     renderWithRoute('/');
 
-    const detectionLinks = screen.getAllByRole('link', { name: /detection/i });
-    await user.click(detectionLinks[0]);
+    await user.click(screen.getAllByRole('link', { name: /Detect Disease/i })[0]);
     expect(await screen.findByRole('heading', { name: 'Plant Disease Detection' })).toBeInTheDocument();
 
-    const historyLinks = screen.getAllByRole('link', { name: /history/i });
-    await user.click(historyLinks[0]);
+    await user.click(screen.getAllByRole('link', { name: /Disease Library/i })[0]);
+    expect(await screen.findByRole('heading', { name: 'Disease Library' })).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('link', { name: /How It Works/i })[0]);
+    expect(await screen.findByRole('heading', { name: 'How FloraGuard AI Works' })).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('link', { name: /Model Transparency/i })[0]);
+    expect(await screen.findByRole('heading', { name: 'Model Transparency' })).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('link', { name: /Scan History/i })[0]);
     expect(await screen.findByRole('heading', { name: 'Prediction History' })).toBeInTheDocument();
 
-    const settingsLinks = screen.getAllByRole('link', { name: /settings/i });
-    await user.click(settingsLinks[0]);
+    await user.click(screen.getAllByRole('link', { name: /Application Settings/i })[0]);
     expect(await screen.findByRole('heading', { name: 'Application Settings' })).toBeInTheDocument();
   });
 
@@ -104,9 +102,9 @@ describe('Application rendering, routing, and responsive shell', () => {
     });
   });
 
-  it('shows backend offline alert when health check fails', async () => {
+  it('shows backend offline alert on Detection page when health check fails', async () => {
     systemService.getHealth.mockRejectedValue(new Error('Unable to reach backend'));
-    renderWithRoute('/');
+    renderWithRoute('/detection');
 
     expect(await screen.findByText('Backend connection offline')).toBeInTheDocument();
   });

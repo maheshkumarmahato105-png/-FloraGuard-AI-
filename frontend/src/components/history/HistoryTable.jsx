@@ -9,13 +9,23 @@ import {
 import StatusIndicator from '../common/StatusIndicator';
 
 function getRecordBadge(record) {
-  const isUncertain = record.status === 'uncertain' || record.is_uncertain;
+  const status = record.status;
+  if (status === 'non_plant') return { label: 'Non-Plant', tone: 'danger' };
+  if (status === 'poor_image_quality' || status === 'poor_quality') return { label: 'Poor Quality', tone: 'warning' };
+  if (status === 'leaf_verification_unavailable') return { label: 'Unverified', tone: 'warning' };
+  if (status === 'unsupported_plant') return { label: 'Unsupported', tone: 'warning' };
+  const isUncertain = status === 'uncertain' || record.is_uncertain;
   if (isUncertain) return { label: 'Uncertain', tone: 'warning' };
-  if (record.is_healthy) return { label: 'Healthy', tone: 'healthy' };
+  if (record.is_healthy || status === 'healthy') return { label: 'Healthy', tone: 'healthy' };
   return { label: 'Diseased', tone: 'danger' };
 }
 
 function getRecordLabel(record, isUncertain) {
+  const status = record.status;
+  if (status === 'non_plant') return 'Non-Plant Image (Rejected)';
+  if (status === 'poor_image_quality' || status === 'poor_quality') return 'Poor Quality Image (Rejected)';
+  if (status === 'leaf_verification_unavailable') return 'Unverified Leaf Sample';
+  if (status === 'unsupported_plant') return 'Unsupported Plant Species';
   if (isUncertain) return 'Uncertain / Rejected Sample';
   const topDisplay = record.top_predictions?.[0]?.display_name;
   return topDisplay || formatClassLabel(record.predicted_class);

@@ -11,8 +11,14 @@ export function getApiBaseUrl() {
     }
   }
   const raw = import.meta.env.VITE_API_BASE_URL;
-  if (raw && !raw.includes('plantdiseaseai-backend.onrender.com')) {
-    return raw.replace(/\/+$/, '');
+  if (raw !== undefined && raw !== null) {
+    const trimmed = String(raw).trim();
+    if (trimmed === '') {
+      return '';
+    }
+    if (!trimmed.includes('plantdiseaseai-backend.onrender.com')) {
+      return trimmed.replace(/\/+$/, '');
+    }
   }
   return 'https://floraguard-ai.onrender.com';
 }

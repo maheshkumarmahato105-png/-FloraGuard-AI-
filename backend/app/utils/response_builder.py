@@ -138,7 +138,7 @@ def serialize_history_record(
 
     disease_schema = (
         DiseaseInformation(**disease_info)
-        if (disease_info and record.status == "success" and not record.is_uncertain)
+        if (disease_info and record.status in ("success", "healthy", "disease_detected") and not record.is_uncertain)
         else None
     )
 

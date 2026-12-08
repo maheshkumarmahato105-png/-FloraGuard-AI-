@@ -15,7 +15,8 @@ export function DetectionProgress({ stage, uploadProgress = 0, onCancel }) {
       aria-live="polite"
       style={{
         marginTop: 16,
-        background: 'var(--bg-secondary)',
+        padding: 16,
+        background: 'var(--bg-primary)',
         borderColor: 'var(--accent-border)',
       }}
     >
@@ -33,13 +34,13 @@ export function DetectionProgress({ stage, uploadProgress = 0, onCancel }) {
           <div>
             <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
               {isUploading
-                ? `Uploading leaf image (${uploadProgress}%)…`
-                : 'Running AgriVision-CNN inference on backend…'}
+                ? `Uploading leaf photograph (${uploadProgress}%)…`
+                : 'Analyzing image on backend…'}
             </div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
               {isUploading
-                ? 'Transferring image payload via multipart FormData.'
-                : 'Waiting for real model prediction and uncertainty checks from the FastAPI server.'}
+                ? 'Sending image file to POST /api/v1/predict.'
+                : 'Backend is running quality checks, leaf validation, AgriVision-CNN inference, and uncertainty checks.'}
             </div>
           </div>
         </div>
@@ -47,11 +48,11 @@ export function DetectionProgress({ stage, uploadProgress = 0, onCancel }) {
         {typeof onCancel === 'function' ? (
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-secondary btn-sm"
             onClick={onCancel}
             aria-label="Cancel ongoing analysis"
           >
-            <X size={15} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
             Cancel
           </button>
         ) : null}
@@ -63,7 +64,7 @@ export function DetectionProgress({ stage, uploadProgress = 0, onCancel }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-label={isUploading ? 'Image upload progress' : 'Model inference in progress'}
+        aria-label={isUploading ? 'Image upload progress' : 'Backend analysis in progress'}
       >
         <div className="progress-fill" style={{ width: `${pct}%` }} />
       </div>

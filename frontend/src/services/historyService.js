@@ -52,8 +52,8 @@ export async function fetchDashboardSummary({ signal } = {}) {
   const totalScans = recentRes?.total ?? 0;
   const uncertainCount = uncertainRes?.total ?? 0;
   const successItems = successRes?.items ?? [];
-  const healthyCount = successItems.filter((item) => item.is_healthy === true).length;
-  const diseasedCount = successItems.filter((item) => item.is_healthy === false).length;
+  const healthyCount = successItems.filter((item) => item.is_healthy === true || item.status === 'healthy').length;
+  const diseasedCount = successItems.filter((item) => item.is_healthy === false || item.status === 'disease_detected').length;
 
   return {
     totalScans,

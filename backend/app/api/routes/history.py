@@ -72,7 +72,7 @@ def get_prediction_history_item(
     record = history_service.get_record(db=db, request_id=request_id)
 
     disease_info = None
-    if record.status == "success" and not record.is_uncertain and record.predicted_class:
+    if record.status in ("success", "healthy", "disease_detected") and not record.is_uncertain and record.predicted_class:
         model_service = request.app.state.model_service
         disease_info_service = request.app.state.disease_info_service
         meta = model_service.get_class_metadata(record.predicted_class)

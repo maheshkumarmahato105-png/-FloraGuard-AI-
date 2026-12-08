@@ -16,16 +16,16 @@ export function NotFound() {
           Page Not Found
         </h1>
         <p className="empty-state-desc">
-          The route you navigated to does not exist in the PlantDiseaseAI workspace.
+          The route you navigated to does not exist in FloraGuard AI.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
           <Link to="/" className="btn btn-primary">
             <Home size={16} aria-hidden="true" />
-            Return to Dashboard
+            Return Home
           </Link>
           <Link to="/detection" className="btn btn-secondary">
             <ScanSearch size={16} aria-hidden="true" />
-            Go to Detection
+            Detect Plant Disease
           </Link>
         </div>
       </div>

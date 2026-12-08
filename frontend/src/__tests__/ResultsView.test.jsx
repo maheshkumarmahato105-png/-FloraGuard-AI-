@@ -249,4 +249,94 @@ describe('Results page — accepted vs uncertain predictions & XAI disclaimers (
     expect(screen.queryByText('Disease Detected')).not.toBeInTheDocument();
     expect(screen.queryByText('Healthy Plant')).not.toBeInTheDocument();
   });
+
+  it('renders accepted healthy prediction without disease treatment instructions', () => {
+    const mockHealthy = {
+      request_id: 'req-healthy-5',
+      status: 'healthy',
+      message: null,
+      prediction: {
+        class_name: 'tomato__healthy',
+        display_name: 'Tomato — Healthy',
+        plant_name: 'Tomato',
+        disease_name: 'Healthy',
+        confidence: 0.964,
+        is_healthy: true,
+        top_predictions: [
+          {
+            class_name: 'tomato__healthy',
+            display_name: 'Tomato — Healthy',
+            plant_name: 'Tomato',
+            disease_name: 'Healthy',
+            is_healthy: true,
+            confidence: 0.964,
+          },
+        ],
+      },
+      uncertainty: {
+        entropy: 0.14,
+        margin: 0.93,
+        max_probability: 0.964,
+        is_uncertain: false,
+        rejection_reasons: [],
+      },
+      explanation: { available: false, requested: false, method: 'Grad-CAM' },
+      disease_information: {
+        disease_name: 'Healthy',
+        affected_plant: 'Tomato',
+        is_healthy: true,
+        summary: 'The Tomato leaf shows uniform green coloration.',
+        symptoms: ['Consistent healthy green coloration across the leaf blade.'],
+        prevention: ['Continue balanced root-zone watering.'],
+        treatment: ['No disease intervention required; continue preventive cultural practices.'],
+        disclaimer: 'Educational guidance only.',
+      },
+      model_name: 'agrivision_cnn',
+      checkpoint_id: 'ckpt-healthy',
+      inference_device: 'cpu',
+      created_at: '2026-12-08T10:00:00Z',
+    };
+
+    renderResultsWithState('req-healthy-5', { predictionPayload: mockHealthy });
+
+    expect(screen.getByRole('heading', { name: 'Tomato — Healthy' })).toBeInTheDocument();
+    expect(screen.getByText('Healthy Plant')).toBeInTheDocument();
+    expect(screen.getByText('Healthy Visual Indicators')).toBeInTheDocument();
+    expect(screen.queryByText('Treatment Guidance')).not.toBeInTheDocument();
+  });
+
+  it('renders explicit rejection cards for non_plant, poor_image_quality, leaf_verification_unavailable, and unsupported_plant states', () => {
+    const baseRejection = {
+      prediction: null,
+      uncertainty: {
+        entropy: 0.0,
+        margin: 0.0,
+        max_probability: 0.0,
+        is_uncertain: true,
+        rejection_reasons: ['Pre-inference check triggered'],
+      },
+      explanation: null,
+      disease_information: null,
+      model_name: 'agrivision_cnn',
+      checkpoint_id: 'ckpt-test',
+      inference_device: 'cpu',
+      created_at: '2026-12-08T10:05:00Z',
+    };
+
+    const cases = [
+      { status: 'non_plant', expectedHeading: 'Non-Plant Image Detected — Analysis Stopped' },
+      { status: 'poor_image_quality', expectedHeading: 'Poor Image Quality — Retake Recommended' },
+      { status: 'leaf_verification_unavailable', expectedHeading: 'Leaf Verification Unavailable' },
+      { status: 'unsupported_plant', expectedHeading: 'Unsupported Plant Species' },
+    ];
+
+    for (const { status, expectedHeading } of cases) {
+      const view = renderResultsWithState(`req-${status}`, {
+        predictionPayload: { ...baseRejection, request_id: `req-${status}`, status },
+      });
+      expect(screen.getByText(expectedHeading)).toBeInTheDocument();
+      expect(screen.queryByText('Top 3 Predictions')).not.toBeInTheDocument();
+      view.unmount();
+    }
+  });
 });

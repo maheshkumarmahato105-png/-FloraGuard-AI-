@@ -1,13 +1,89 @@
-import { AlertTriangle, CheckCircle2, Cpu, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, Camera, CheckCircle2, Cpu, ShieldAlert, XCircle } from 'lucide-react';
 import { formatClassLabel, formatConfidence, formatTimestamp } from '../../utils/formatters';
 import StatusIndicator from '../common/StatusIndicator';
+
+function getRejectionCopy(status) {
+  switch (status) {
+    case 'non_plant':
+      return {
+        title: 'Non-Plant Image Detected — Analysis Stopped',
+        badge: 'Non-Plant Input',
+        tone: 'danger',
+        fallbackMsg:
+          'The uploaded image does not appear to contain a recognizable plant leaf.',
+        nextSteps: [
+          'Upload a close-up photograph of an actual plant leaf with visible blade and margins.',
+          'Avoid screenshots, buildings, soil-only views, or non-botanical objects.',
+        ],
+      };
+    case 'poor_image_quality':
+    case 'poor_quality':
+      return {
+        title: 'Poor Image Quality — Retake Recommended',
+        badge: 'Quality Rejection',
+        tone: 'warning',
+        fallbackMsg:
+          'The uploaded photograph is too blurry, dark, overexposed, or low in contrast for reliable inspection.',
+        nextSteps: [
+          'Hold the camera steady and tap to focus directly on the leaf surface.',
+          'Take the photo in bright, even natural light without harsh shadows or flash washout.',
+        ],
+      };
+    case 'unsupported_plant':
+      return {
+        title: 'Unsupported Plant Species',
+        badge: 'Unsupported Plant',
+        tone: 'warning',
+        fallbackMsg:
+          'This plant species could not be matched reliably to the 14 crops supported by AgriVision-CNN.',
+        nextSteps: [
+          'Review the 38 supported crop and disease classes in the Disease Library.',
+          'Consult a local agricultural extension service for crops outside the supported list.',
+        ],
+      };
+    case 'leaf_verification_unavailable':
+      return {
+        title: 'Leaf Verification Unavailable',
+        badge: 'Unverified Leaf',
+        tone: 'warning',
+        fallbackMsg:
+          'Foliage verification could not confirm that the uploaded image shows a suitable plant leaf.',
+        nextSteps: [
+          'Frame a single leaf closer to the camera so the leaf blade fills most of the view.',
+          'Use a plain, uncluttered background behind the leaf.',
+        ],
+      };
+    default:
+      return {
+        title: 'Uncertain Prediction — Manual Review Recommended',
+        badge: 'Uncertain (Rejected)',
+        tone: 'warning',
+        fallbackMsg:
+          'The AI model could not make a reliable diagnosis for this image. No unverified disease diagnosis or treatment guidance is displayed.',
+        nextSteps: [
+          'Capture a sharper, well-lit close-up photo of a single leaf against a clean background, or consult a qualified agricultural extension specialist.',
+        ],
+      };
+  }
+}
 
 export function PredictionCard({ result }) {
   if (!result) return null;
 
-  const isUncertain = result.status === 'uncertain' || result.uncertainty?.is_uncertain;
+  const status = result.status;
+  const isRejected = Boolean(
+    status === 'uncertain' ||
+    status === 'non_plant' ||
+    status === 'poor_image_quality' ||
+    status === 'poor_quality' ||
+    status === 'leaf_verification_unavailable' ||
+    status === 'unsupported_plant' ||
+    result.uncertainty?.is_uncertain
+  );
 
-  if (isUncertain) {
+  if (isRejected) {
+    const copy = getRejectionCopy(status);
     const reasons = result.uncertainty?.rejection_reasons?.length
       ? result.uncertainty.rejection_reasons
       : result.rejection_reason
@@ -15,26 +91,42 @@ export function PredictionCard({ result }) {
         : [];
 
     return (
-      <section className="card prediction-hero-card uncertain" aria-label="Uncertain prediction notice">
-        <div className="alert alert-warning" role="alert">
-          <AlertTriangle size={22} className="alert-icon" aria-hidden="true" />
+      <section
+        className={`card prediction-hero-card ${copy.tone === 'danger' ? 'diseased' : 'uncertain'}`}
+        aria-label="Prediction rejection notice"
+      >
+        <div className={`alert alert-${copy.tone}`} role="alert">
+          {copy.tone === 'danger' ? (
+            <XCircle size={22} className="alert-icon" aria-hidden="true" />
+          ) : (
+            <AlertTriangle size={22} className="alert-icon" aria-hidden="true" />
+          )}
           <div className="alert-body">
-            <h2 className="alert-title" style={{ fontSize: '1.08rem' }}>
-              Uncertain Prediction — Manual Review Recommended
-            </h2>
+            <div style={{ marginBottom: 6 }}>
+              <StatusIndicator label={copy.badge} tone={copy.tone} />
+            </div>
+            <h1 className="alert-title" style={{ fontSize: '1.25rem', marginTop: 4 }}>
+              {copy.title}
+            </h1>
             <p className="alert-text" style={{ marginTop: 6 }}>
-              {result.message ||
-                'The AI model could not make a reliable diagnosis for this image. No unverified disease diagnosis or treatment guidance is displayed.'}
+              {result.message || copy.fallbackMsg}
             </p>
-            <p className="alert-text" style={{ marginTop: 8 }}>
-              <strong>Recommended next steps:</strong> Capture a sharper, well-lit close-up photo of
-              a single leaf against a clean background, or consult a qualified agricultural
-              extension specialist.
-            </p>
+
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                Recommended next steps:
+              </div>
+              <ul className="guidance-list" style={{ marginTop: 4 }}>
+                {copy.nextSteps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ul>
+            </div>
+
             {reasons.length > 0 ? (
               <div style={{ marginTop: 12 }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                  Uncertainty checks triggered:
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                  Checks triggered:
                 </div>
                 <ul className="guidance-list" style={{ marginTop: 4 }}>
                   {reasons.map((reason, idx) => (
@@ -43,47 +135,56 @@ export function PredictionCard({ result }) {
                 </ul>
               </div>
             ) : null}
+
+            {status === 'unsupported_plant' ? (
+              <div style={{ marginTop: 12 }}>
+                <Link to="/diseases" className="btn btn-secondary btn-sm">
+                  View Supported Crops
+                </Link>
+              </div>
+            ) : null}
           </div>
         </div>
 
         <dl className="kv-list" style={{ marginTop: 18 }}>
           <div className="kv-row">
-            <dt className="kv-label">Status</dt>
-            <dd className="kv-value" style={{ margin: 0 }}>
-              <StatusIndicator label="Uncertain (Rejected)" tone="warning" />
+            <dt className="kv-label">Prediction Status</dt>
+            <dd className="kv-value">
+              <StatusIndicator label={copy.badge} tone={copy.tone} />
             </dd>
           </div>
           <div className="kv-row">
-            <dt className="kv-label">Timestamp</dt>
-            <dd className="kv-value" style={{ margin: 0 }}>
-              {formatTimestamp(result.created_at)}
-            </dd>
+            <dt className="kv-label">Analyzed At</dt>
+            <dd className="kv-value">{formatTimestamp(result.created_at)}</dd>
           </div>
           <div className="kv-row">
             <dt className="kv-label">Model</dt>
-            <dd className="kv-value" style={{ margin: 0 }}>
-              {result.model_name || '—'}
-            </dd>
+            <dd className="kv-value">{result.model_name || '—'}</dd>
           </div>
           {result.inference_device ? (
             <div className="kv-row">
               <dt className="kv-label">Inference Device</dt>
-              <dd className="kv-value mono" style={{ margin: 0, fontSize: '0.84rem' }}>
-                {result.inference_device}
-              </dd>
+              <dd className="kv-value mono">{result.inference_device}</dd>
             </div>
           ) : null}
         </dl>
+
+        <div style={{ marginTop: 18, display: 'flex', flexWrap: 'wrap', gap: 10 }} className="no-print">
+          <Link to="/detection" className="btn btn-primary">
+            <Camera size={16} aria-hidden="true" />
+            Analyze Another Leaf
+          </Link>
+        </div>
       </section>
     );
   }
 
   const pred = result.prediction || {};
-  const isHealthy = Boolean(pred.is_healthy);
+  const isHealthy = Boolean(pred.is_healthy || status === 'healthy');
   const displayTitle =
     pred.display_name || formatClassLabel(pred.class_name || result.predicted_class);
-  const plantName = pred.plant_name || null;
-  const diseaseName = pred.disease_name || null;
+  const plantName = pred.plant_name || (displayTitle.includes('—') ? displayTitle.split('—')[0].trim() : null);
+  const diseaseName = pred.disease_name || (displayTitle.includes('—') ? displayTitle.split('—')[1].trim() : null);
 
   return (
     <section
@@ -98,12 +199,12 @@ export function PredictionCard({ result }) {
               tone={isHealthy ? 'healthy' : 'danger'}
             />
           </div>
-          <h2 className="page-title" style={{ fontSize: '1.4rem' }}>
+          <h1 className="page-title" style={{ fontSize: 'clamp(1.35rem, 2.3vw, 1.75rem)', marginBottom: 4 }}>
             {displayTitle}
-          </h2>
+          </h1>
           {(plantName || diseaseName) ? (
             <p className="card-subtitle">
-              {plantName ? `Crop: ${plantName}` : ''}
+              {plantName ? `Plant species: ${plantName}` : ''}
               {plantName && diseaseName ? ' · ' : ''}
               {diseaseName ? `Condition: ${diseaseName}` : ''}
             </p>
@@ -115,6 +216,8 @@ export function PredictionCard({ result }) {
           style={{
             width: 44,
             height: 44,
+            background: isHealthy ? 'var(--status-healthy-bg)' : 'var(--status-danger-bg)',
+            border: `1px solid ${isHealthy ? 'var(--status-healthy-border)' : 'var(--status-danger-border)'}`,
             color: isHealthy ? 'var(--status-healthy)' : 'var(--status-danger)',
           }}
           aria-hidden="true"
@@ -125,28 +228,30 @@ export function PredictionCard({ result }) {
 
       <dl className="kv-list" style={{ marginTop: 14 }}>
         <div className="kv-row">
-          <dt className="kv-label">Prediction Confidence</dt>
-          <dd className="kv-value tabular" style={{ margin: 0, color: 'var(--accent-primary)' }}>
+          <dt className="kv-label">Calibrated Confidence</dt>
+          <dd className="kv-value tabular" style={{ color: 'var(--accent-primary)', fontSize: '1.05rem' }}>
             {formatConfidence(pred.confidence)}
           </dd>
         </div>
         <div className="kv-row">
+          <dt className="kv-label">Status</dt>
+          <dd className="kv-value">{isHealthy ? 'Healthy Foliage' : 'Possible Disease Identified'}</dd>
+        </div>
+        <div className="kv-row">
           <dt className="kv-label">Analyzed At</dt>
-          <dd className="kv-value" style={{ margin: 0 }}>
-            {formatTimestamp(result.created_at)}
-          </dd>
+          <dd className="kv-value">{formatTimestamp(result.created_at)}</dd>
         </div>
         <div className="kv-row">
           <dt className="kv-label">Model Architecture</dt>
-          <dd className="kv-value" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <dd className="kv-value" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <Cpu size={14} aria-hidden="true" />
             {result.model_name || '—'}
           </dd>
         </div>
         {result.checkpoint_id ? (
           <div className="kv-row">
-            <dt className="kv-label">Checkpoint</dt>
-            <dd className="kv-value mono" style={{ margin: 0, fontSize: '0.82rem' }}>
+            <dt className="kv-label">Checkpoint ID</dt>
+            <dd className="kv-value mono" style={{ fontSize: '0.82rem' }}>
               {result.checkpoint_id}
             </dd>
           </div>
@@ -154,7 +259,7 @@ export function PredictionCard({ result }) {
         {result.inference_device ? (
           <div className="kv-row">
             <dt className="kv-label">Inference Device</dt>
-            <dd className="kv-value mono" style={{ margin: 0, fontSize: '0.82rem' }}>
+            <dd className="kv-value mono" style={{ fontSize: '0.82rem' }}>
               {result.inference_device}
             </dd>
           </div>

@@ -81,8 +81,12 @@ export function HistoryFilters({
             onChange={(e) => onStatusChange?.(e.target.value)}
           >
             <option value="all">All statuses</option>
-            <option value="success">Accepted (Success)</option>
-            <option value="uncertain">Uncertain (Rejected)</option>
+            <option value="success">Accepted (All)</option>
+            <option value="healthy">Healthy Only</option>
+            <option value="disease_detected">Disease Detected</option>
+            <option value="uncertain">Uncertain</option>
+            <option value="non_plant">Non-Plant (Rejected)</option>
+            <option value="poor_image_quality">Poor Quality (Rejected)</option>
           </select>
         </div>
 

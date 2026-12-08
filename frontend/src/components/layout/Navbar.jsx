@@ -1,15 +1,34 @@
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { FileText, History as HistoryIcon, Moon, RefreshCw, Settings as SettingsIcon, Sun } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import {
+  BookOpen,
+  History as HistoryIcon,
+  Home,
+  Info,
+  Leaf,
+  Menu,
+  Moon,
+  RefreshCw,
+  ScanSearch,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Sun,
+  X,
+} from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import StatusIndicator from '../common/StatusIndicator';
 
+export const PRIMARY_NAV_ITEMS = [
+  { to: '/', label: 'Home', icon: Home, end: true },
+  { to: '/detection', label: 'Detect Disease', icon: ScanSearch, end: false },
+  { to: '/diseases', label: 'Disease Library', icon: BookOpen, end: false },
+  { to: '/how-it-works', label: 'How It Works', icon: Info, end: false },
+  { to: '/transparency', label: 'Model Transparency', icon: ShieldCheck, end: false },
+];
+
 export function Navbar({ health, loading, onRefreshHealth }) {
   const { theme, toggleTheme } = useTheme();
-  const location = useLocation();
-
-  if (location.pathname.startsWith('/results') || location.pathname === '/sample-report') {
-    return null;
-  }
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const statusTone = loading
     ? 'neutral'
@@ -22,89 +41,137 @@ export function Navbar({ health, loading, onRefreshHealth }) {
           : 'danger';
 
   const statusText = loading
-    ? 'Connecting…'
+    ? 'Checking…'
     : !health
       ? 'Backend Offline'
       : health.status === 'healthy'
-        ? 'System Ready'
+        ? 'Model Ready'
         : health.status === 'degraded'
           ? 'Model Unavailable'
           : 'System Unhealthy';
 
   return (
-    <header className="app-header top-navbar">
-      <div className="navbar-left">
+    <header className="top-navbar">
+      <div className="navbar-inner">
         <Link to="/" className="brand-logo" aria-label="FloraGuard AI Home">
-          <div className="brand-icon" aria-hidden="true">🌿</div>
-          <span>Flora<span style={{ color: 'var(--accent-primary)' }}>Guard</span> AI</span>
+          <span className="brand-icon" aria-hidden="true">
+            <Leaf size={20} />
+          </span>
+          <span>
+            <span>FloraGuard AI</span>
+            <span className="brand-sub">Plant Pathology</span>
+          </span>
         </Link>
+
+        <nav className="nav-menu" aria-label="Primary navigation">
+          {PRIMARY_NAV_ITEMS.map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+            >
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="navbar-right">
+          <span className="status-label-hide-sm">
+            <StatusIndicator
+              label={statusText}
+              tone={statusTone}
+              title={health?.model_status_detail || statusText}
+            />
+          </span>
+
+          <NavLink
+            to="/history"
+            className={({ isActive }) => `btn btn-ghost btn-icon${isActive ? ' active' : ''}`}
+            aria-label="Scan History"
+            title="Scan History"
+          >
+            <HistoryIcon size={17} aria-hidden="true" />
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `btn btn-ghost btn-icon${isActive ? ' active' : ''}`}
+            aria-label="Application Settings"
+            title="Application Settings"
+          >
+            <SettingsIcon size={17} aria-hidden="true" />
+          </NavLink>
+
+          {typeof onRefreshHealth === 'function' ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-icon"
+              onClick={onRefreshHealth}
+              aria-label="Refresh backend connection status"
+              title="Refresh backend status"
+            >
+              <RefreshCw size={15} aria-hidden="true" className={loading ? 'spin' : ''} />
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-icon"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-icon mobile-menu-toggle"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            {mobileMenuOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
-      <nav className="nav-menu" aria-label="Main application tabs">
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
-        >
-          <span className="nav-pill-dot" aria-hidden="true" />
-          <span>AI Scanner</span>
-        </NavLink>
-        <NavLink
-          to="/sample-report"
-          className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
-        >
-          <FileText size={15} aria-hidden="true" />
-          <span>Sample A4 Diagnostic Report</span>
-        </NavLink>
+      <nav
+        id="mobile-nav-drawer"
+        className={`mobile-drawer${mobileMenuOpen ? ' open' : ''}`}
+        aria-label="Mobile navigation menu"
+      >
+        {PRIMARY_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <Icon size={16} aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
         <NavLink
           to="/history"
           className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
         >
-          <HistoryIcon size={15} aria-hidden="true" />
-          <span>History</span>
+          <HistoryIcon size={16} aria-hidden="true" />
+          <span>Scan History</span>
         </NavLink>
         <NavLink
           to="/settings"
           className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
         >
-          <SettingsIcon size={15} aria-hidden="true" />
+          <SettingsIcon size={16} aria-hidden="true" />
           <span>Settings</span>
         </NavLink>
       </nav>
-
-      <div className="navbar-right" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <StatusIndicator
-          label={statusText}
-          tone={statusTone}
-          title={health?.model_status_detail || statusText}
-        />
-
-        {typeof onRefreshHealth === 'function' ? (
-          <button
-            type="button"
-            className="btn btn-secondary btn-icon"
-            onClick={onRefreshHealth}
-            aria-label="Refresh backend connection status"
-            title="Refresh backend status"
-          >
-            <RefreshCw size={15} aria-hidden="true" className={loading ? 'spin' : ''} />
-          </button>
-        ) : null}
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-icon"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        >
-          {theme === 'dark' ? (
-            <Sun size={15} aria-hidden="true" />
-          ) : (
-            <Moon size={15} aria-hidden="true" />
-          )}
-        </button>
-      </div>
     </header>
   );
 }

@@ -1,0 +1,169 @@
+/* ==============================================================================
+   FloraGuard AI — Centralized Botanical Design System Tokens
+   ============================================================================== */
+
+:root,
+[data-theme='light'] {
+  /* Brand & Botanical Palette */
+  --color-primary: #1b4332;        /* Deep forest green */
+  --color-primary-hover: #143326;
+  --color-secondary: #2d6a4f;      /* Fresh botanical green */
+  --color-secondary-hover: #245740;
+  --color-accent-sage: #d8e8df;    /* Soft sage */
+  --color-accent-sage-hover: #c6ded1;
+  --color-accent-muted: #52796f;
+
+  /* Compatibility aliases for existing components */
+  --accent-primary: #1b4332;
+  --accent-secondary: #2d6a4f;
+  --accent-contrast: #ffffff;
+  --accent-subtle: #e7f2ec;
+  --accent-border: #b7d3c4;
+  --accent-glow: rgba(27, 67, 50, 0.14);
+
+  /* Surfaces & Backgrounds */
+  --bg-primary: #f7f6f2;           /* Warm off-white */
+  --bg-secondary: #f0efe9;         /* Warm stone inset */
+  --bg-card: #ffffff;              /* Clean white surface */
+  --bg-card-elevated: #ffffff;
+  --bg-card-solid: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+  --bg-input: #ffffff;
+  --bg-hover: rgba(27, 67, 50, 0.05);
+  --bg-active: rgba(27, 67, 50, 0.1);
+
+  /* Typography Colors */
+  --text-main: #1a2420;            /* Deep charcoal */
+  --text-secondary: #4b5852;       /* Accessible dark neutral */
+  --text-muted: #63706a;           /* Neutral grey (AA compliant on white) */
+
+  /* Borders */
+  --border-color: #dde3de;
+  --border-subtle: #e8ece8;
+  --border-strong: #c4cfc8;
+
+  /* Semantic Status Colors (WCAG 2.2 AA) */
+  --status-healthy: #1e7a4c;
+  --status-healthy-bg: #ecf7f1;
+  --status-healthy-border: #a7dec0;
+
+  --status-warning: #b45309;
+  --status-warning-bg: #fef7e6;
+  --status-warning-border: #f3ce84;
+
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #f3b8b8;
+
+  --status-info: #1d5f8a;
+  --status-info-bg: #eff6fb;
+  --status-info-border: #b6d7ed;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(26, 36, 32, 0.04);
+  --shadow-sm: 0 1px 3px rgba(26, 36, 32, 0.05), 0 1px 2px rgba(26, 36, 32, 0.03);
+  --shadow-md: 0 6px 20px -4px rgba(26, 36, 32, 0.08), 0 2px 6px rgba(26, 36, 32, 0.04);
+  --shadow-lg: 0 16px 36px -8px rgba(26, 36, 32, 0.12), 0 4px 12px rgba(26, 36, 32, 0.05);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  /* Refined Botanical Dark Theme */
+  --color-primary: #3ea875;
+  --color-primary-hover: #4ebc86;
+  --color-secondary: #52b788;
+  --color-secondary-hover: #67c598;
+  --color-accent-sage: rgba(62, 168, 117, 0.16);
+  --color-accent-sage-hover: rgba(62, 168, 117, 0.24);
+  --color-accent-muted: #74c69d;
+
+  --accent-primary: #3ea875;
+  --accent-secondary: #52b788;
+  --accent-contrast: #071911;
+  --accent-subtle: rgba(62, 168, 117, 0.14);
+  --accent-border: rgba(62, 168, 117, 0.34);
+  --accent-glow: rgba(62, 168, 117, 0.18);
+
+  --bg-primary: #0f1613;
+  --bg-secondary: #16201b;
+  --bg-card: #19241f;
+  --bg-card-elevated: #1e2b25;
+  --bg-card-solid: #19241f;
+  --bg-glass: rgba(22, 32, 27, 0.92);
+  --bg-glass-strong: rgba(15, 22, 19, 0.96);
+  --bg-input: #121b17;
+  --bg-hover: rgba(82, 183, 136, 0.09);
+  --bg-active: rgba(82, 183, 136, 0.16);
+
+  --text-main: #f2f5f3;
+  --text-secondary: #b4c2ba;
+  --text-muted: #8a9b92;
+
+  --border-color: #27372f;
+  --border-subtle: #202e27;
+  --border-strong: #374b41;
+
+  --status-healthy: #4ade80;
+  --status-healthy-bg: rgba(74, 222, 128, 0.12);
+  --status-healthy-border: rgba(74, 222, 128, 0.32);
+
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(251, 191, 36, 0.12);
+  --status-warning-border: rgba(251, 191, 36, 0.32);
+
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.12);
+  --status-danger-border: rgba(248, 113, 113, 0.32);
+
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.12);
+  --status-info-border: rgba(96, 165, 250, 0.32);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px -6px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+/* ==============================================================================
+   Typography, Spacing, Radius & Motion Tokens
+   ============================================================================== */
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Border Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Layout Dimensions */
+  --container-max: 1200px;
+  --navbar-height: 68px;
+  --mobile-nav-height: 66px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-base: 220ms var(--ease-out);
+}

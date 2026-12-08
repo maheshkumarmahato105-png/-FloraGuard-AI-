@@ -39,7 +39,13 @@ class PredictionHistoryRepository:
         query = self.db.query(PredictionHistory)
 
         if status_filter:
-            query = query.filter(PredictionHistory.status == status_filter.strip().lower())
+            normalized_status = status_filter.strip().lower()
+            if normalized_status == "success":
+                query = query.filter(
+                    PredictionHistory.status.in_(("success", "healthy", "disease_detected"))
+                )
+            else:
+                query = query.filter(PredictionHistory.status == normalized_status)
         if predicted_class:
             query = query.filter(
                 PredictionHistory.predicted_class.ilike(f"%{predicted_class.strip()}%")

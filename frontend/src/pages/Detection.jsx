@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Camera, Eye, ScanSearch, Upload } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertTriangle, Camera, CheckCircle2, Eye, ScanSearch, Upload } from 'lucide-react';
 import PageContainer from '../components/layout/PageContainer';
 import ImageUploader from '../components/detection/ImageUploader';
 import CameraCapture from '../components/detection/CameraCapture';
@@ -9,6 +9,7 @@ import DetectionProgress from '../components/detection/DetectionProgress';
 import ErrorMessage from '../components/common/ErrorMessage';
 import { usePrediction } from '../hooks/usePrediction';
 import { useToast } from '../context/ToastContext';
+import { formatBytes } from '../utils/formatters';
 import { DEFAULT_ALLOWED_FORMATS, DEFAULT_MAX_UPLOAD_BYTES } from '../utils/validators';
 
 export function Detection({ healthState }) {
@@ -21,7 +22,7 @@ export function Detection({ healthState }) {
   const [inputMode, setInputMode] = useState(initialMode);
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileSource, setFileSource] = useState('upload');
-  const [generateExplanation, setGenerateExplanation] = useState(false);
+  const [generateExplanation, setGenerateExplanation] = useState(true);
 
   const {
     stage,
@@ -76,28 +77,28 @@ export function Detection({ healthState }) {
       return;
     }
 
-    const isUncertain = enriched.response.status === 'uncertain';
     const respStatus = enriched.response.status;
+    const isUncertain = respStatus === 'uncertain' || Boolean(enriched.response.uncertainty?.is_uncertain);
     let toastType = 'success';
     let toastTitle = 'Analysis complete';
-    let toastMsg = `Classified as ${enriched.response.prediction?.disease_name || 'Plant Leaf Analysis'}`;
+    let toastMsg = `Classified as ${enriched.response.prediction?.display_name || enriched.response.prediction?.disease_name || 'Plant Leaf Analysis'}`;
 
     if (respStatus === 'non_plant') {
       toastType = 'error';
-      toastTitle = 'Non-Plant Image Detected';
-      toastMsg = 'The uploaded image does not contain a recognizable plant leaf.';
+      toastTitle = 'Non-plant image detected';
+      toastMsg = 'No recognizable plant leaf was found in this image.';
     } else if (respStatus === 'poor_image_quality' || respStatus === 'poor_quality') {
       toastType = 'warning';
-      toastTitle = 'Poor Image Quality';
-      toastMsg = 'The image is too blurry, dark, or low in contrast for reliable diagnosis.';
-    } else if (respStatus === 'leaf_verification_unavailable') {
+      toastTitle = 'Image quality too low';
+      toastMsg = 'The image is too blurry, dark, or low-contrast for reliable screening.';
+    } else if (respStatus === 'leaf_verification_unavailable' || respStatus === 'unsupported_plant') {
       toastType = 'warning';
-      toastTitle = 'Leaf Verification Unavailable';
-      toastMsg = 'Could not verify that the input is a suitable plant leaf.';
+      toastTitle = 'Leaf verification unavailable';
+      toastMsg = 'The uploaded sample could not be verified as a supported plant leaf.';
     } else if (isUncertain) {
       toastType = 'warning';
-      toastTitle = 'Uncertain prediction returned';
-      toastMsg = 'The model rejected this sample due to uncertainty thresholds.';
+      toastTitle = 'Uncertain prediction';
+      toastMsg = 'Reliability thresholds were not met; no diagnosis was assigned.';
     }
 
     addToast({
@@ -118,16 +119,21 @@ export function Detection({ healthState }) {
   return (
     <PageContainer
       title="Plant Disease Detection"
-      subtitle="Upload a plant leaf photograph or use opt-in live camera capture to run AgriVision-CNN inference."
+      subtitle="For best results, upload a clear, well-lit photograph of one plant leaf. Keep the affected area visible and avoid blurry images."
+      actions={
+        <Link to="/diseases" className="btn btn-secondary btn-sm">
+          View 38 Supported Classes
+        </Link>
+      }
     >
       {healthError ? (
         <div style={{ marginBottom: 20 }}>
           <ErrorMessage
-            title="Backend offline"
+            title="Backend connection offline"
             message={healthError}
-            recoveryHint="Start the Phase 7 FastAPI backend before running an analysis."
+            recoveryHint="Confirm the FastAPI backend is running before submitting a leaf photograph."
             onRetry={refreshHealth}
-            retryLabel="Check connection"
+            retryLabel="Retry connection"
           />
         </div>
       ) : null}
@@ -136,10 +142,10 @@ export function Detection({ healthState }) {
         <div className="alert alert-warning" role="status" style={{ marginBottom: 20 }}>
           <AlertTriangle size={20} className="alert-icon" aria-hidden="true" />
           <div className="alert-body">
-            <p className="alert-title">Trained model checkpoint unavailable on backend</p>
+            <p className="alert-title">Inference model unavailable on backend</p>
             <p className="alert-text">
               {health.model_status_detail} Submitting an image now will return an explicit HTTP 503
-              error from the API rather than a fabricated prediction.
+              error rather than a fabricated prediction.
             </p>
           </div>
         </div>
@@ -149,8 +155,10 @@ export function Detection({ healthState }) {
         <section className="card" aria-label="Leaf image input">
           <div className="card-header" style={{ flexWrap: 'wrap' }}>
             <div>
-              <h2 className="card-title">1. Provide Plant Leaf Image</h2>
-              <p className="card-subtitle">Choose file upload or opt-in live camera capture.</p>
+              <h2 className="card-title">1. Upload or Capture Leaf Photo</h2>
+              <p className="card-subtitle">
+                Supported formats: {supportedFormats.join(', ')} · Max {formatBytes(maxBytes)}
+              </p>
             </div>
 
             <div className="tabs" role="tablist" aria-label="Image input method">
@@ -230,12 +238,12 @@ export function Detection({ healthState }) {
                 message={predictionError.message}
                 recoveryHint={
                   predictionError.status === 503 && predictionError.errorCode === 'model_unavailable'
-                    ? 'Ensure a trained AgriVision-CNN checkpoint is available in the backend configuration, then retry.'
+                    ? 'Ensure the trained AgriVision-CNN checkpoint is available in the backend configuration, then retry.'
                     : predictionError.status === 503 || predictionError.errorCode === 'service_unavailable' || predictionError.isNetworkError || predictionError.isTimeout
-                      ? 'Please verify that the backend server is running and try again.'
+                      ? 'Verify that the backend server is running and try again.'
                       : [400, 413, 415, 422].includes(predictionError.status)
-                        ? 'Please choose a valid JPG, PNG, or WEBP plant leaf image within the size limit.'
-                        : 'Verify your image format and backend availability before trying again.'
+                        ? `Choose a valid ${supportedFormats.join(', ')} image under ${formatBytes(maxBytes)}.`
+                        : 'Check your image file and backend status before trying again.'
                 }
                 onRetry={selectedFile ? handleAnalyze : undefined}
                 retryLabel="Retry analysis"
@@ -244,20 +252,22 @@ export function Detection({ healthState }) {
           ) : null}
         </section>
 
-        <section className="card" aria-label="Analysis options and submission">
+        <section className="card" aria-label="Analysis options and photography guidance">
           <div className="card-header">
             <div>
-              <h2 className="card-title">2. Analysis Options</h2>
-              <p className="card-subtitle">Configure explainability and run live inference.</p>
+              <h2 className="card-title">2. Analysis Options &amp; Submission</h2>
+              <p className="card-subtitle">
+                Runs server-side quality screening, leaf verification, and AgriVision-CNN inference.
+              </p>
             </div>
           </div>
 
           <div
             style={{
-              background: 'var(--bg-secondary)',
-              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-primary)',
+              border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-md)',
-              padding: 14,
+              padding: 16,
               marginBottom: 18,
             }}
           >
@@ -276,13 +286,14 @@ export function Detection({ healthState }) {
                 <span
                   style={{
                     display: 'block',
-                    fontSize: '0.82rem',
+                    fontSize: '0.83rem',
                     color: 'var(--text-secondary)',
                     marginTop: 4,
+                    lineHeight: 1.45,
                   }}
                 >
-                  Requests heatmap and overlay artifacts showing approximate model attention regions
-                  when a prediction passes uncertainty checks.
+                  Produces heatmap and overlay visuals showing approximate model focus regions when a
+                  prediction passes uncertainty checks.
                 </span>
               </span>
             </label>
@@ -290,8 +301,8 @@ export function Detection({ healthState }) {
 
           <button
             type="button"
-            className="btn btn-primary"
-            style={{ width: '100%', padding: '12px 18px' }}
+            className="btn btn-primary btn-lg"
+            style={{ width: '100%' }}
             disabled={!selectedFile || isSubmitting}
             onClick={handleAnalyze}
           >
@@ -303,14 +314,29 @@ export function Detection({ healthState }) {
               : 'Analyze Plant Leaf'}
           </button>
 
-          <div style={{ marginTop: 20 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: '0.88rem', fontWeight: 600 }}>
-              Image Capture Guidelines
+          <div
+            style={{
+              marginTop: 22,
+              paddingTop: 18,
+              borderTop: '1px solid var(--border-subtle)',
+            }}
+          >
+            <h3 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 700 }}>
+              Photo Checklist for Best Accuracy
             </h3>
             <ul className="guidance-list" style={{ marginTop: 0 }}>
-              <li>Center a single plant leaf in sharp focus with even natural lighting.</li>
-              <li>Avoid blurry motion shots or extreme shadows across lesions.</li>
-              <li>Low-confidence or out-of-distribution images are safely flagged as uncertain.</li>
+              <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, listStyle: 'none', marginLeft: -18 }}>
+                <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)', flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
+                <span>Frame one clear plant leaf with visible spots, rust, or discoloration.</span>
+              </li>
+              <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, listStyle: 'none', marginLeft: -18 }}>
+                <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)', flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
+                <span>Use bright, even natural lighting without harsh glare or deep shadow.</span>
+              </li>
+              <li style={{ display: 'flex', alignItems: 'flex-start', gap: 8, listStyle: 'none', marginLeft: -18 }}>
+                <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)', flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
+                <span>Non-plant objects, dark shots, and low-confidence inputs are safely rejected.</span>
+              </li>
             </ul>
           </div>
         </section>
