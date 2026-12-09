@@ -108,4 +108,20 @@ describe('Application rendering, routing, and responsive navigation', () => {
 
     expect(await screen.findByText('Backend connection offline')).toBeInTheDocument();
   });
+
+  it('toggles mobile navigation drawer with status refresh and closes on Escape', async () => {
+    const user = userEvent.setup();
+    renderWithRoute('/');
+
+    const toggleBtn = screen.getByRole('button', { name: /Open navigation menu/i });
+    expect(toggleBtn).toHaveClass('mobile-menu-toggle');
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(toggleBtn);
+    expect(screen.getByRole('button', { name: /Close navigation menu/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Mobile navigation menu')).toHaveClass('open');
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: /Open navigation menu/i })).toHaveAttribute('aria-expanded', 'false');
+  });
 });

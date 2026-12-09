@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   History as HistoryIcon,
@@ -29,6 +29,23 @@ export const PRIMARY_NAV_ITEMS = [
 export function Navbar({ health, loading, onRefreshHealth }) {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+
+  // Auto-close mobile drawer on route navigation or Escape key
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const statusTone = loading
     ? 'neutral'
@@ -55,7 +72,7 @@ export function Navbar({ health, loading, onRefreshHealth }) {
       <div className="navbar-inner">
         <Link to="/" className="brand-logo" aria-label="FloraGuard AI Home">
           <span className="brand-icon" aria-hidden="true">
-            <Leaf size={20} />
+            <Leaf size={19} />
           </span>
           <span>
             <span>FloraGuard AI</span>
@@ -87,7 +104,9 @@ export function Navbar({ health, loading, onRefreshHealth }) {
 
           <NavLink
             to="/history"
-            className={({ isActive }) => `btn btn-ghost btn-icon${isActive ? ' active' : ''}`}
+            className={({ isActive }) =>
+              `btn btn-ghost btn-icon navbar-desktop-utility${isActive ? ' active' : ''}`
+            }
             aria-label="Scan History"
             title="Scan History"
           >
@@ -96,7 +115,9 @@ export function Navbar({ health, loading, onRefreshHealth }) {
 
           <NavLink
             to="/settings"
-            className={({ isActive }) => `btn btn-ghost btn-icon${isActive ? ' active' : ''}`}
+            className={({ isActive }) =>
+              `btn btn-ghost btn-icon navbar-desktop-utility${isActive ? ' active' : ''}`
+            }
             aria-label="Application Settings"
             title="Application Settings"
           >
@@ -106,7 +127,7 @@ export function Navbar({ health, loading, onRefreshHealth }) {
           {typeof onRefreshHealth === 'function' ? (
             <button
               type="button"
-              className="btn btn-secondary btn-icon"
+              className="btn btn-secondary btn-icon navbar-desktop-utility"
               onClick={onRefreshHealth}
               aria-label="Refresh backend connection status"
               title="Refresh backend status"
@@ -145,35 +166,55 @@ export function Navbar({ health, loading, onRefreshHealth }) {
         aria-hidden={!mobileMenuOpen}
       >
         <div className="mobile-drawer-inner">
+          <div className="mobile-drawer-status-bar">
+            <StatusIndicator
+              label={statusText}
+              tone={statusTone}
+              title={health?.model_status_detail || statusText}
+            />
+            {typeof onRefreshHealth === 'function' ? (
+              <button
+                type="button"
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className="btn btn-secondary btn-sm"
+                onClick={onRefreshHealth}
+                aria-label="Refresh backend status"
+              >
+                <RefreshCw size={13} aria-hidden="true" className={loading ? 'spin' : ''} />
+                <span>Refresh</span>
+              </button>
+            ) : null}
+          </div>
+
           {PRIMARY_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               tabIndex={mobileMenuOpen ? 0 : -1}
-              className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+              className={({ isActive }) => `nav-link-pill mobile-drawer-link${isActive ? ' active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              <Icon size={16} aria-hidden="true" />
+              <Icon size={17} aria-hidden="true" />
               <span>{label}</span>
             </NavLink>
           ))}
           <NavLink
             to="/history"
             tabIndex={mobileMenuOpen ? 0 : -1}
-            className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `nav-link-pill mobile-drawer-link${isActive ? ' active' : ''}`}
             onClick={() => setMobileMenuOpen(false)}
           >
-            <HistoryIcon size={16} aria-hidden="true" />
+            <HistoryIcon size={17} aria-hidden="true" />
             <span>Scan History</span>
           </NavLink>
           <NavLink
             to="/settings"
             tabIndex={mobileMenuOpen ? 0 : -1}
-            className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `nav-link-pill mobile-drawer-link${isActive ? ' active' : ''}`}
             onClick={() => setMobileMenuOpen(false)}
           >
-            <SettingsIcon size={16} aria-hidden="true" />
+            <SettingsIcon size={17} aria-hidden="true" />
             <span>Settings</span>
           </NavLink>
         </div>

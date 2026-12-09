@@ -102,40 +102,60 @@
 }
 
 .mobile-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
   opacity: 0;
-  border-top: 1px solid transparent;
-  background: var(--bg-card);
+  visibility: hidden;
+  transform: translateY(-10px);
   transition:
-    grid-template-rows 300ms var(--ease-apple),
-    opacity 220ms var(--ease-apple),
-    border-color 220ms var(--ease-apple);
+    transform 260ms var(--ease-apple),
+    opacity 200ms var(--ease-apple),
+    visibility 0ms linear 260ms;
   pointer-events: none;
-}
-
-.mobile-drawer-inner {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 var(--space-4);
-  transform: translateY(-6px);
-  transition:
-    transform 300ms var(--ease-apple),
-    padding 300ms var(--ease-apple);
+  z-index: 59;
 }
 
 .mobile-drawer.open {
-  grid-template-rows: 1fr;
   opacity: 1;
-  border-top-color: var(--border-subtle);
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    transform 280ms var(--ease-apple),
+    opacity 220ms var(--ease-apple),
+    visibility 0ms linear 0ms;
   pointer-events: auto;
 }
 
-.mobile-drawer.open .mobile-drawer-inner {
+.mobile-drawer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: var(--space-3) var(--space-4) var(--space-4);
-  transform: translateY(0);
+  max-height: calc(100vh - var(--navbar-height) - var(--mobile-nav-height));
+  overflow-y: auto;
+}
+
+.mobile-drawer-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mobile-drawer-link {
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 0.94rem;
 }
 
 /* Bottom Mobile Navigation */
@@ -1447,6 +1467,44 @@
 }
 
 /* --- 9. Responsive Rules --- */
+@media (min-width: 769px) {
+  .mobile-menu-toggle,
+  .mobile-drawer,
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1120px) and (min-width: 769px) {
+  .navbar-inner {
+    padding: 10px var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .brand-logo {
+    font-size: 1.06rem;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-menu {
+    gap: 2px;
+  }
+
+  .nav-link-pill {
+    padding: 7px 9px;
+    font-size: 0.82rem;
+  }
+
+  .status-label-hide-sm {
+    display: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .apple-pipeline-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1470,27 +1528,47 @@
   .filters-bar {
     grid-template-columns: 1fr 1fr;
   }
-
-  .nav-menu {
-    display: none;
-  }
-
-  .mobile-menu-toggle {
-    display: inline-flex;
-  }
 }
 
 @media (max-width: 768px) {
-  .navbar-inner {
-    padding: 10px var(--space-4);
-  }
-
-  /* Avoid stacking heavy backdrop-filter blurs across scrolling cards on mobile GPUs */
+  /* Clean, uncluttered Mobile Top Navbar + Overlay Drawer */
   .top-navbar {
+    min-height: 58px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
+  .navbar-inner {
+    min-height: 58px;
+    padding: 8px var(--space-4);
+    gap: 8px;
+  }
+
+  .brand-logo {
+    font-size: 1.04rem;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-sub {
+    font-size: 0.62rem;
+  }
+
+  .nav-menu,
+  .navbar-desktop-utility,
+  .status-label-hide-sm {
+    display: none !important;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex !important;
+  }
+
+  /* Avoid stacking heavy backdrop-filter blurs across scrolling cards on mobile GPUs */
   .eyebrow-pill,
   .apple-specimen-stage {
     backdrop-filter: none;
@@ -1555,10 +1633,6 @@
     right: 16px;
     left: 16px;
     width: auto;
-  }
-
-  .status-label-hide-sm {
-    display: none;
   }
 }
 
