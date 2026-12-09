@@ -21,7 +21,7 @@ export function PageContainer({
   };
 
   return (
-    <main id="main-content" className="page-container" tabIndex={-1}>
+    <main id="main-content" className="page-container page-enter" tabIndex={-1}>
       {(title || subtitle || actions || showBack) ? (
         <div className="page-header">
           <div>

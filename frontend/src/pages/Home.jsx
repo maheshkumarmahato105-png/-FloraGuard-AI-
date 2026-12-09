@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Eye,
   FileSearch,
   Leaf,
@@ -13,61 +15,70 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { DISEASE_CATALOG, MODEL_TRANSPARENCY_SPECS, SUPPORTED_SPECIES } from '../data/diseases';
+import { Reveal } from '../utils/useScrollReveal';
 
 const HERO_SAMPLES = [
   {
+    id: 'healthy',
     src: '/assets/images/healthy_leaf.png',
     title: 'Healthy Foliage',
+    shortLabel: 'Healthy',
     species: 'Tomato Reference',
     badge: 'Healthy',
-    tone: 'healthy',
+    note: 'Uniform green blade without necrotic lesions',
   },
   {
+    id: 'early-blight',
     src: '/assets/images/tomato_early_blight.png',
     title: 'Early Blight',
+    shortLabel: 'Early Blight',
     species: 'Tomato (Alternaria solani)',
     badge: 'Fungal',
-    tone: 'danger',
+    note: 'Concentric target-ring lesions with chlorotic halo',
   },
   {
+    id: 'common-rust',
     src: '/assets/images/corn_rust.png',
     title: 'Common Rust',
+    shortLabel: 'Common Rust',
     species: 'Corn (Puccinia sorghi)',
     badge: 'Fungal',
-    tone: 'danger',
+    note: 'Elongated cinnamon-brown pustules across foliage',
   },
   {
+    id: 'late-blight',
     src: '/assets/images/potato_late_blight.png',
     title: 'Late Blight',
+    shortLabel: 'Late Blight',
     species: 'Potato (P. infestans)',
     badge: 'Oomycete',
-    tone: 'danger',
+    note: 'Water-soaked dark margins during humid conditions',
   },
 ];
 
 const WORKFLOW_STEPS = [
   {
     step: '01',
-    title: 'Upload or Capture a Leaf',
-    desc: 'Submit a clear, well-lit photograph of a single plant leaf in JPG, PNG, or WEBP format (up to 10 MB).',
+    title: 'Upload or Capture',
+    desc: 'Select a clear, evenly lit photograph of a single plant leaf (JPG, PNG, or WEBP up to 10 MB; auto-resized to ≤ 512 px before upload).',
     icon: UploadCloud,
   },
   {
     step: '02',
     title: 'Quality & Leaf Screening',
-    desc: 'Before classification runs, the backend checks sharpness, lighting, and botanical leaf presence to reject blurry or non-plant photos.',
+    desc: 'Sharpness, exposure, contrast, and botanical foliage checks reject blurry shots, dark photos, and non-plant scenes early.',
     icon: FileSearch,
   },
   {
     step: '03',
-    title: 'AgriVision-CNN & Uncertainty Gate',
-    desc: 'The 38-class model computes calibrated probabilities, Shannon entropy, and top-2 margin—flagging ambiguous inputs as uncertain.',
+    title: 'Calibrated Classification',
+    desc: 'AgriVision-CNN computes top-3 probabilities alongside Shannon entropy, top-2 margin, and shift-invariant OOD gating.',
     icon: ShieldCheck,
   },
   {
     step: '04',
-    title: 'Symptoms & Practical Guidance',
-    desc: 'Review the species, condition, optional Grad-CAM attention map, symptoms, prevention, and recommended next steps.',
+    title: 'Visual Attention & Care',
+    desc: 'Inspect optional Grad-CAM focus overlays, top-3 differential candidates, symptoms, and practical prevention guidance.',
     icon: BookOpen,
   },
 ];
@@ -75,32 +86,34 @@ const WORKFLOW_STEPS = [
 const PLATFORM_FEATURES = [
   {
     title: '38-Class Leaf Taxonomy',
-    desc: 'Covers 14 common fruit, vegetable, and field crops—spanning both disease identification and healthy foliage verification.',
+    desc: 'Covers 14 fruit, vegetable, and field crops — identifying both major plant pathogens and healthy leaf references without guessing beyond verified labels.',
     icon: Leaf,
-  },
-  {
-    title: 'Pre-Inference Quality Gate',
-    desc: 'Automatically catches dark, washed-out, blurry, or non-plant images so unrelated photos are never mislabeled as a crop disease.',
-    icon: ShieldAlert,
+    featured: true,
   },
   {
     title: 'Honest Uncertainty Rejection',
-    desc: 'Uses calibrated confidence tiers, entropy, top-2 margin, and shift-invariant logit-gap checks to flag uncertain or out-of-domain leaves.',
+    desc: 'Uses calibrated confidence tiers, entropy, top-2 margin, and shift-invariant logit-gap checks to flag ambiguous or out-of-domain leaves instead of overpromising.',
     icon: AlertTriangle,
+    featured: true,
+  },
+  {
+    title: 'Pre-Inference Quality Gate',
+    desc: 'Screens sharpness, brightness, contrast, and foliar texture before inference so screenshots and non-leaf photos are filtered cleanly.',
+    icon: ShieldAlert,
   },
   {
     title: 'Grad-CAM Visual Attention',
-    desc: 'Optionally inspect approximate model focus regions over the preprocessed leaf alongside clear scientific caveats.',
+    desc: 'Inspect approximate focus regions rendered directly over the preprocessed leaf alongside clear scientific caveats.',
     icon: Eye,
   },
   {
     title: 'Actionable Crop Care Guidance',
-    desc: 'Structured symptoms, cultural prevention practices, and safe extension-aligned management steps tailored to each supported class.',
+    desc: 'Structured symptom checklists, cultural prevention practices, and safe extension-aligned management steps tailored per class.',
     icon: CheckCircle2,
   },
   {
-    title: 'Printable Records & History',
-    desc: 'Revisit prior scans from the database, filter past records, and print clean A4 diagnostic summaries.',
+    title: 'Persistent Scan History',
+    desc: 'Revisit prior scans from the persistent backend database, filter past records, and print clean A4 diagnostic summaries.',
     icon: ScanSearch,
   },
 ];
@@ -126,11 +139,14 @@ const FAQ_ITEMS = [
 
 export function Home({ healthState }) {
   const { health, loading: healthLoading } = healthState || {};
+  const [activeSampleIdx, setActiveSampleIdx] = useState(0);
+
+  const activeSample = HERO_SAMPLES[activeSampleIdx] || HERO_SAMPLES[0];
   const diseaseCount = DISEASE_CATALOG.filter((d) => !d.isHealthy).length;
   const healthyCount = DISEASE_CATALOG.filter((d) => d.isHealthy).length;
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="page-enter">
       {/* Live operational banner only when backend is degraded or offline */}
       {!healthLoading && health && !health.model_ready ? (
         <div className="container" style={{ paddingTop: 20 }}>
@@ -147,44 +163,45 @@ export function Home({ healthState }) {
         </div>
       ) : null}
 
-      {/* 1. HERO SECTION */}
+      {/* 1. APPLE-INSPIRED HERO SECTION */}
       <section className="hero-shell">
         <div className="container">
           <div className="hero-grid">
             <div>
-              <div className="eyebrow-pill">
+              <div className="eyebrow-pill hero-stagger" style={{ '--stagger-delay': '40ms' }}>
                 <Leaf size={14} aria-hidden="true" />
                 <span>AgriVision-CNN · {DISEASE_CATALOG.length} Supported Leaf Classes</span>
               </div>
 
-              <h1 className="landing-hero-title">
-                Healthy Plants Start With Early Detection.
+              <h1 className="landing-hero-title hero-stagger" style={{ '--stagger-delay': '110ms' }}>
+                Healthy Plants Start With{' '}
+                <span className="hero-title-emphasis">Early Detection.</span>
               </h1>
 
-              <p className="landing-hero-subtitle">
+              <p className="landing-hero-subtitle hero-stagger" style={{ '--stagger-delay': '180ms' }}>
                 Analyze plant leaf images with AI to identify potential diseases, understand
                 symptoms, and explore practical treatment guidance.
               </p>
 
-              <div className="hero-cta-row">
-                <Link to="/detection" className="btn btn-primary btn-lg">
+              <div className="hero-cta-row hero-stagger" style={{ '--stagger-delay': '250ms' }}>
+                <Link to="/detection" className="btn btn-primary btn-lg hero-cta-pill">
                   <ScanSearch size={18} aria-hidden="true" />
                   <span>Detect Plant Disease</span>
                 </Link>
-                <Link to="/diseases" className="btn btn-secondary btn-lg">
+                <Link to="/diseases" className="btn btn-secondary btn-lg hero-cta-pill">
                   <BookOpen size={18} aria-hidden="true" />
                   <span>Explore Diseases</span>
                 </Link>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 24px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+              <div className="hero-trust-row hero-stagger" style={{ '--stagger-delay': '320ms' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)' }} aria-hidden="true" />
                   {SUPPORTED_SPECIES.length} Crop Species
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)' }} aria-hidden="true" />
-                  Built-in Quality &amp; Uncertainty Checks
+                  Calibrated Top-3 &amp; OOD Checks
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <CheckCircle2 size={15} style={{ color: 'var(--status-healthy)' }} aria-hidden="true" />
@@ -193,20 +210,59 @@ export function Home({ healthState }) {
               </div>
             </div>
 
-            <div className="hero-visual-frame" aria-label="Representative crop leaf reference photographs">
-              <div className="hero-photo-grid">
-                {HERO_SAMPLES.map((sample) => (
-                  <div key={sample.title} className="hero-photo-tile">
+            {/* Interactive Reference Specimen Stage */}
+            <div
+              className="apple-specimen-stage hero-stagger"
+              style={{ '--stagger-delay': '190ms' }}
+              aria-label="Representative crop leaf reference photographs"
+            >
+              <div className="apple-specimen-viewport">
+                {HERO_SAMPLES.map((sample, idx) => (
+                  <div
+                    key={sample.id}
+                    className={`apple-specimen-slide${idx === activeSampleIdx ? ' active' : ''}`}
+                    aria-hidden={idx !== activeSampleIdx}
+                  >
                     <img src={sample.src} alt={`${sample.species} — ${sample.title}`} />
-                    <div className="hero-photo-caption">
-                      <span>{sample.title}</span>
-                      <span style={{ opacity: 0.85 }}>{sample.badge}</span>
-                    </div>
                   </div>
                 ))}
+
+                <div className="apple-specimen-hud">
+                  <div style={{ minWidth: 0 }}>
+                    <div className="apple-specimen-hud-title">
+                      {activeSample.title} · {activeSample.species}
+                    </div>
+                    <div className="apple-specimen-hud-sub">{activeSample.note}</div>
+                  </div>
+                  <span className="apple-specimen-hud-pill">{activeSample.badge}</span>
+                </div>
               </div>
-              <p style={{ margin: '10px 4px 2px', fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-                Reference leaf examples across supported crops. Screening results are decision-support estimates, not a guaranteed clinical diagnosis.
+
+              <div className="apple-specimen-switcher" role="tablist" aria-label="Select reference leaf specimen">
+                {HERO_SAMPLES.map((sample, idx) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === activeSampleIdx}
+                    className={`apple-specimen-tab${idx === activeSampleIdx ? ' active' : ''}`}
+                    onClick={() => setActiveSampleIdx(idx)}
+                  >
+                    <img src={sample.src} alt="" className="apple-specimen-thumb" aria-hidden="true" />
+                    <span>{sample.shortLabel}</span>
+                  </button>
+                ))}
+              </div>
+
+              <p
+                style={{
+                  margin: '10px 6px 2px',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-muted)',
+                  textAlign: 'center',
+                }}
+              >
+                Reference leaf specimens. Screening results are decision-support estimates, not a guaranteed clinical diagnosis.
               </p>
             </div>
           </div>
@@ -216,128 +272,125 @@ export function Home({ healthState }) {
       {/* 2. HOW IT WORKS */}
       <section id="how-it-works" className="landing-section landing-section-alt">
         <div className="container">
-          <div className="section-header">
+          <Reveal className="section-header-centered">
             <div className="section-kicker">Workflow</div>
-            <h2 className="section-title">How FloraGuard AI Analyzes a Leaf</h2>
+            <h2 className="section-title">Designed for Careful Leaf Screening.</h2>
             <p className="section-desc">
-              Every uploaded photograph passes through image validation, botanical foliage screening,
-              calibrated neural classification, and uncertainty checks before a result is shown.
+              Every uploaded photograph flows through multi-stage quality validation, botanical
+              screening, calibrated classification, and uncertainty checks before a result appears.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="stats-grid" style={{ marginBottom: 0 }}>
-            {WORKFLOW_STEPS.map(({ step, title, desc, icon: Icon }) => (
-              <article key={step} className="card step-card">
+          <div className="apple-pipeline-grid">
+            {WORKFLOW_STEPS.map(({ step, title, desc, icon: Icon }, idx) => (
+              <Reveal key={step} as="article" delay={idx * 70} className="card card-interactive step-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="step-number">{step}</span>
                   <Icon size={20} style={{ color: 'var(--color-secondary)' }} aria-hidden="true" />
                 </div>
-                <h3 style={{ fontSize: '1.02rem', fontWeight: 700, margin: '4px 0 0' }}>{title}</h3>
-                <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  {desc}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. PRODUCT FEATURES */}
-      <section className="landing-section">
-        <div className="container">
-          <div className="section-header">
-            <div className="section-kicker">Capabilities</div>
-            <h2 className="section-title">Designed for Careful Field &amp; Garden Screening</h2>
-            <p className="section-desc">
-              Built to help farmers, home gardeners, agricultural students, and extension teams spot
-              symptoms early while clearly communicating confidence and model limits.
-            </p>
-          </div>
-
-          <div className="three-col-grid">
-            {PLATFORM_FEATURES.map(({ title, desc, icon: Icon }) => (
-              <article key={title} className="card">
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--accent-subtle)',
-                    border: '1px solid var(--accent-border)',
-                    color: 'var(--accent-primary)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 14,
-                  }}
-                  aria-hidden="true"
-                >
-                  <Icon size={20} />
-                </div>
-                <h3 style={{ fontSize: '1.02rem', fontWeight: 700, margin: '0 0 6px' }}>{title}</h3>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '4px 0 0', letterSpacing: '-0.015em' }}>
+                  {title}
+                </h3>
                 <p style={{ margin: 0, fontSize: '0.89rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                   {desc}
                 </p>
-              </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. SUPPORTED PLANT DISEASES */}
+      {/* 3. BENTO CAPABILITIES */}
+      <section className="landing-section">
+        <div className="container">
+          <Reveal className="section-header">
+            <div className="section-kicker">Capabilities</div>
+            <h2 className="section-title">Precision Tools Built on Honest AI.</h2>
+            <p className="section-desc">
+              Built to help growers, students, and extension teams inspect foliar symptoms early
+              while clearly communicating confidence and model boundaries.
+            </p>
+          </Reveal>
+
+          <div className="apple-bento-grid">
+            {PLATFORM_FEATURES.map(({ title, desc, icon: Icon, featured }, idx) => (
+              <Reveal
+                key={title}
+                as="article"
+                delay={idx * 55}
+                className={`apple-bento-card${featured ? ' featured' : ''}`}
+              >
+                <div className="apple-bento-icon" aria-hidden="true">
+                  <Icon size={21} />
+                </div>
+                <h3 style={{ fontSize: '1.06rem', fontWeight: 700, margin: '0 0 8px', letterSpacing: '-0.015em' }}>
+                  {title}
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.62 }}>
+                  {desc}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. SUPPORTED CROPS & DISEASE COVERAGE */}
       <section className="landing-section landing-section-alt">
         <div className="container">
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 28 }}>
+          <Reveal
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: 16,
+              marginBottom: 28,
+            }}
+          >
             <div className="section-header" style={{ marginBottom: 0 }}>
               <div className="section-kicker">Taxonomy Coverage</div>
               <h2 className="section-title">
                 {diseaseCount} Diseases &amp; {healthyCount} Healthy Classes Across {SUPPORTED_SPECIES.length} Crops
               </h2>
               <p className="section-desc">
-                Select any supported crop to explore known symptoms, causes, prevention methods, and management guidance.
+                Select any supported crop to explore documented symptoms, causes, prevention methods, and management guidance.
               </p>
             </div>
-            <Link to="/diseases" className="btn btn-secondary">
+            <Link to="/diseases" className="btn btn-secondary hero-cta-pill">
               <span>Browse Full Disease Library</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          </div>
+          </Reveal>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <Reveal delay={90} className="apple-species-grid">
             {SUPPORTED_SPECIES.map((species) => {
               const count = DISEASE_CATALOG.filter((item) => item.plant === species).length;
               return (
                 <Link
                   key={species}
                   to={`/diseases?species=${encodeURIComponent(species)}`}
-                  className="card card-interactive"
-                  style={{
-                    padding: '12px 16px',
-                    borderRadius: 'var(--radius-md)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 10,
-                  }}
+                  className="apple-species-pill"
                 >
                   <Leaf size={15} style={{ color: 'var(--color-secondary)' }} aria-hidden="true" />
-                  <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{species}</span>
+                  <span>{species}</span>
                   <span className="badge badge-neutral tabular">{count}</span>
                 </Link>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 5. MODEL TRANSPARENCY SUMMARY */}
+      {/* 5. SCIENTIFIC TRANSPARENCY & BENCHMARKS */}
       <section className="landing-section">
         <div className="container">
-          <div className="card" style={{ padding: '28px 30px' }}>
+          <Reveal className="card apple-transparency-card">
             <div className="two-col-grid" style={{ marginBottom: 0, alignItems: 'center' }}>
               <div>
                 <div className="section-kicker">Scientific Transparency</div>
-                <h2 className="section-title">Verified Model Performance &amp; Real-World Limits</h2>
-                <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.65, margin: '0 0 14px' }}>
+                <h2 className="section-title">Measured in the Lab. Tested in the Field.</h2>
+                <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.66, margin: '0 0 18px' }}>
                   FloraGuard AI runs <strong>{MODEL_TRANSPARENCY_SPECS.architecture}</strong> (Track B field-adapted) trained on{' '}
                   {MODEL_TRANSPARENCY_SPECS.datasets.plantVillage.trainCount} PlantVillage lab images plus{' '}
                   1,970 PlantDoc field images. On strictly held-out test sets, in-domain PlantVillage accuracy is{' '}
@@ -346,53 +399,108 @@ export function Home({ healthState }) {
                   (<strong>{MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestTop3Accuracy}</strong> Top-3).
                   Controlled lab accuracy does not guarantee equivalent real-world field performance.
                 </p>
-                <Link to="/transparency" className="btn btn-secondary">
+                <Link to="/transparency" className="btn btn-secondary hero-cta-pill">
                   <ShieldCheck size={16} aria-hidden="true" />
                   <span>Read Full Model Transparency Report</span>
                 </Link>
               </div>
 
-              <div className="equal-two-col" style={{ marginBottom: 0, gap: 12 }}>
-                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: 16 }}>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>PlantVillage Test</div>
-                  <div className="tabular" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--status-healthy)', marginTop: 4 }}>
+              <div className="equal-two-col" style={{ marginBottom: 0, gap: 14 }}>
+                <div className="apple-metric-tile">
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                    PlantVillage Held-Out Test
+                  </div>
+                  <div className="apple-metric-value tabular" style={{ color: 'var(--status-healthy)' }}>
                     {MODEL_TRANSPARENCY_SPECS.metrics.inDomainTest.accuracy}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                  <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', marginTop: 6 }}>
                     8,123 controlled lab images
                   </div>
+                  <div className="apple-metric-track" aria-hidden="true">
+                    <div
+                      className="apple-metric-fill"
+                      style={{ width: '97.14%', background: 'var(--status-healthy)' }}
+                    />
+                  </div>
                 </div>
-                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: 16 }}>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>PlantDoc Unseen Test</div>
-                  <div className="tabular" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--status-warning)', marginTop: 4 }}>
+
+                <div className="apple-metric-tile">
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                    PlantDoc Unseen Field Test
+                  </div>
+                  <div className="apple-metric-value tabular" style={{ color: 'var(--status-warning)' }}>
                     {MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestAccuracy}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                  <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', marginTop: 6 }}>
                     {MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestTop3Accuracy} Top-3 · 236 field photos
+                  </div>
+                  <div className="apple-metric-track" aria-hidden="true">
+                    <div
+                      className="apple-metric-fill"
+                      style={{ width: '29.66%', background: 'var(--status-warning)' }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 6. FAQ */}
+      {/* 6. FAQ ACCORDION */}
       <section className="landing-section landing-section-alt">
         <div className="container">
-          <div className="section-header">
+          <Reveal className="section-header-centered">
             <div className="section-kicker">FAQ</div>
             <h2 className="section-title">Common Questions</h2>
-          </div>
+          </Reveal>
 
-          <div className="faq-list">
+          <Reveal delay={70} className="faq-list">
             {FAQ_ITEMS.map(({ q, a }) => (
               <details key={q} className="faq-item">
-                <summary className="faq-question">{q}</summary>
+                <summary className="faq-question">
+                  <span>{q}</span>
+                  <ChevronDown size={18} className="faq-chevron" aria-hidden="true" />
+                </summary>
                 <p className="faq-answer">{a}</p>
               </details>
             ))}
-          </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 7. CLOSING INVITATION */}
+      <section className="landing-section">
+        <div className="container">
+          <Reveal className="apple-cta-band">
+            <h2>Ready to Screen Your Plant Leaf?</h2>
+            <p>
+              Upload a photograph to inspect calibrated top-3 disease possibilities, uncertainty
+              signals, Grad-CAM visual attention, and preventive crop care guidance.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <Link
+                to="/detection"
+                className="btn btn-lg hero-cta-pill"
+                style={{ background: '#ffffff', color: '#143326', border: '1px solid #ffffff' }}
+              >
+                <ScanSearch size={18} aria-hidden="true" />
+                <span>Start Leaf Detection</span>
+              </Link>
+              <Link
+                to="/how-it-works"
+                className="btn btn-lg hero-cta-pill"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  color: '#ffffff',
+                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                }}
+              >
+                <span>See Full Pipeline</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </main>

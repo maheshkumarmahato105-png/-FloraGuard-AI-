@@ -8,6 +8,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   margin: 0;
@@ -212,13 +216,16 @@ button:disabled {
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-smooth),
+    transform var(--transition-smooth);
   position: relative;
 }
 
 .card-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
   border-color: var(--border-strong);
 }
 
@@ -260,13 +267,22 @@ button:disabled {
   font-weight: 600;
   font-size: 0.9rem;
   line-height: 1.2;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base),
+    transform var(--transition-base),
+    color var(--transition-fast);
   user-select: none;
   white-space: nowrap;
 }
 
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
 .btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 
 .btn-primary {
@@ -410,6 +426,55 @@ button:disabled {
   animation: spin-slow 1s linear infinite;
 }
 
+@keyframes page-fade-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes apple-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: page-fade-enter 420ms var(--ease-apple) both;
+}
+
+.hero-stagger {
+  animation: apple-hero-in 760ms var(--ease-apple) both;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+/* Smooth Apple-style Scroll Reveals */
+[data-reveal] {
+  transition:
+    opacity var(--transition-reveal),
+    transform var(--transition-reveal);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+}
+
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 @media (max-width: 1024px) {
   .two-col-grid,
   .equal-two-col {
@@ -459,6 +524,10 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -466,5 +535,10 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  [data-reveal='hidden'] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
