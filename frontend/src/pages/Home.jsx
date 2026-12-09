@@ -85,7 +85,7 @@ const PLATFORM_FEATURES = [
   },
   {
     title: 'Honest Uncertainty Rejection',
-    desc: 'Uses confidence, entropy, margin, and logit energy thresholds to withhold a diagnosis when evidence is unreliable.',
+    desc: 'Uses calibrated confidence tiers, entropy, top-2 margin, and shift-invariant logit-gap checks to flag uncertain or out-of-domain leaves.',
     icon: AlertTriangle,
   },
   {

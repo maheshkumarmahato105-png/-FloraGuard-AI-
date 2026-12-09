@@ -122,7 +122,7 @@ describe('History loading, empty state, and confirmed deletion (mocked API)', ()
       </ThemeProvider>
     );
 
-    expect(await screen.findByText('Unable to load history')).toBeInTheDocument();
+    expect(await screen.findByText('Prediction history service unavailable')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
   });
 });

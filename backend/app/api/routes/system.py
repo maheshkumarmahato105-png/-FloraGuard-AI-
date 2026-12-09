@@ -19,7 +19,10 @@ def get_system_info(request: Request) -> SystemInfoResponse:
     """Expose safe runtime capabilities without leaking paths, env vars, or secrets."""
     settings = request.app.state.settings
     model_service = request.app.state.model_service
+    db_manager = request.app.state.db_manager
+    storage_service = request.app.state.storage_service
     status = model_service.get_status()
+    storage_health = storage_service.check_health()
 
     return SystemInfoResponse(
         app_name=settings.app_name,
@@ -40,4 +43,9 @@ def get_system_info(request: Request) -> SystemInfoResponse:
         explanation_method="Grad-CAM",
         explanation_disclaimer=GRADCAM_DISCLAIMER,
         image_retention_enabled=settings.retain_uploaded_images,
+        database_backend=db_manager.backend_name,
+        storage_backend=storage_health["storage_backend"],
+        persistent_storage_configured=bool(
+            db_manager.backend_name == "postgresql" and storage_health["storage_backend"] == "s3"
+        ),
     )

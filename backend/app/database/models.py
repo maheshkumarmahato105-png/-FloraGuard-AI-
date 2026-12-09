@@ -40,8 +40,11 @@ class PredictionHistory(Base):
     image_id = Column(String(64), nullable=False)
     image_retained = Column(Boolean, nullable=False, default=False)
 
-    # Explanation metadata
+    # Explanation & artifact storage metadata
     explanation_available = Column(Boolean, nullable=False, default=False)
     explanation_method = Column(String(64), nullable=True)
     heatmap_filename = Column(String(255), nullable=True)
     overlay_filename = Column(String(255), nullable=True)
+    storage_backend = Column(String(32), nullable=True, default="local")
+    heatmap_object_key = Column(String(512), nullable=True)
+    overlay_object_key = Column(String(512), nullable=True)

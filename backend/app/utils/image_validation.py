@@ -13,7 +13,6 @@ from pathlib import PurePosixPath, PureWindowsPath
 import re
 import uuid
 
-import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -106,7 +105,11 @@ def validate_and_decode_bytes(
             "Unsupported image format. Supported formats: JPG, JPEG, PNG, WEBP."
         )
 
-    # Full Pillow verification + EXIF orientation + RGB conversion (handles grayscale/RGBA/CMYK)
+    # Single-pass Pillow decode with early dimension/bomb guard & bounded resolution
+    max_pixels = int(getattr(settings, "max_image_pixels", 40_000_000))
+    max_decode_dim = int(getattr(settings, "max_decode_dimension", 768))
+    prev_max_pixels = Image.MAX_IMAGE_PIXELS
+    Image.MAX_IMAGE_PIXELS = max_pixels * 2
     try:
         with Image.open(BytesIO(file_bytes)) as img:
             detected_format = (img.format or magic_fmt).upper()
@@ -114,41 +117,54 @@ def validate_and_decode_bytes(
                 raise UnsupportedMediaFormatError(
                     f"Unsupported image format '{detected_format}'. Supported formats: JPG, JPEG, PNG, WEBP."
                 )
-            img.verify()
 
-        with Image.open(BytesIO(file_bytes)) as img:
-            img = ImageOps.exif_transpose(img)
+            header_w, header_h = img.size
+            if header_w < settings.min_image_dimension or header_h < settings.min_image_dimension:
+                raise ImageValidationError(
+                    f"Image dimensions ({header_w}x{header_h}) are smaller than minimum allowed "
+                    f"({settings.min_image_dimension}x{settings.min_image_dimension})."
+                )
+            if header_w > settings.max_image_dimension or header_h > settings.max_image_dimension:
+                raise ImageValidationError(
+                    f"Image dimensions ({header_w}x{header_h}) exceed maximum allowed "
+                    f"({settings.max_image_dimension}x{settings.max_image_dimension})."
+                )
+            if header_w * header_h > max_pixels:
+                raise ImageValidationError(
+                    f"Image pixel count ({header_w}x{header_h}) exceeds safe processing limit ({max_pixels:,} pixels)."
+                )
+
             img.load()
-            original_mode = img.mode
-            rgb_image = img.convert("RGB")
+            transposed = ImageOps.exif_transpose(img)
+            original_mode = transposed.mode
+            rgb_image = transposed if transposed.mode == "RGB" else transposed.convert("RGB")
+
+            if max_decode_dim > 0 and max(rgb_image.size) > max_decode_dim:
+                if rgb_image is img or rgb_image is transposed:
+                    rgb_image = rgb_image.copy()
+                rgb_image.thumbnail((max_decode_dim, max_decode_dim), Image.Resampling.BILINEAR)
+            elif rgb_image is img:
+                rgb_image = rgb_image.copy()
     except UnsupportedMediaFormatError:
         raise
+    except ImageValidationError:
+        raise
+    except Image.DecompressionBombError as exc:
+        raise ImageValidationError(
+            "Image resolution exceeds safe decompression limits. Please upload a smaller image."
+        ) from exc
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as exc:
         raise ImageValidationError(
             "Image file is corrupted and could not be decoded safely."
         ) from exc
-
-    # Cross-verify readability via OpenCV
-    try:
-        np_buf = np.frombuffer(file_bytes, dtype=np.uint8)
-        cv_img = cv2.imdecode(np_buf, cv2.IMREAD_UNCHANGED)
-        if cv_img is None or cv_img.size == 0:
-            raise ImageValidationError("Image failed OpenCV decoding verification.")
-    except ImageValidationError:
-        raise
-    except Exception as exc:
-        raise ImageValidationError("Image failed OpenCV decoding verification.") from exc
+    finally:
+        Image.MAX_IMAGE_PIXELS = prev_max_pixels
 
     width, height = rgb_image.size
     if width < settings.min_image_dimension or height < settings.min_image_dimension:
         raise ImageValidationError(
             f"Image dimensions ({width}x{height}) are smaller than minimum allowed "
             f"({settings.min_image_dimension}x{settings.min_image_dimension})."
-        )
-    if width > settings.max_image_dimension or height > settings.max_image_dimension:
-        raise ImageValidationError(
-            f"Image dimensions ({width}x{height}) exceed maximum allowed "
-            f"({settings.max_image_dimension}x{settings.max_image_dimension})."
         )
 
     return DecodedImage(

@@ -130,6 +130,8 @@ class Settings:
     )
     min_image_dimension: int = 32
     max_image_dimension: int = 10000
+    max_image_pixels: int = int(os.getenv("MAX_IMAGE_PIXELS", str(40_000_000)))
+    max_decode_dimension: int = int(os.getenv("MAX_DECODE_DIMENSION", "768"))
     supported_extensions: Set[str] = field(
         default_factory=lambda: {".jpg", ".jpeg", ".png", ".webp"}
     )
@@ -160,8 +162,53 @@ class Settings:
         )
     )
 
-    # Database URL
+    # Object storage settings (Cloudflare R2 or S3-compatible; empty = local fallback)
+    object_storage_backend: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_BACKEND", "auto").strip().lower()
+    )
+    object_storage_endpoint: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_ENDPOINT", "").strip()
+    )
+    object_storage_bucket: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_BUCKET", "").strip()
+    )
+    object_storage_region: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_REGION", "auto").strip() or "auto"
+    )
+    object_storage_access_key_id: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_ACCESS_KEY_ID", "").strip()
+    )
+    object_storage_secret_access_key: str = field(
+        default_factory=lambda: os.getenv("OBJECT_STORAGE_SECRET_ACCESS_KEY", "").strip()
+    )
+    object_storage_prefix: str = field(
+        default_factory=lambda: (os.getenv("OBJECT_STORAGE_PREFIX", "floraguard/results/").strip() or "floraguard/results/")
+    )
+
+    # Database URL (supports SQLite locally and PostgreSQL via DATABASE_URL)
     database_url: str = field(default_factory=lambda: _build_database_url())
+
+    @property
+    def is_postgresql(self) -> bool:
+        return self.database_url.startswith("postgresql")
+
+    @property
+    def database_backend(self) -> str:
+        return "postgresql" if self.is_postgresql else "sqlite"
+
+    @property
+    def resolved_storage_backend(self) -> str:
+        mode = self.object_storage_backend
+        if mode == "local":
+            return "local"
+        has_s3_creds = bool(
+            self.object_storage_bucket
+            and self.object_storage_access_key_id
+            and self.object_storage_secret_access_key
+        )
+        if mode == "s3":
+            return "s3"
+        return "s3" if has_s3_creds else "local"
 
     # Rate limit
     rate_limit_per_minute: int = field(
@@ -169,13 +216,23 @@ class Settings:
     )
 
     def ensure_runtime_dirs(self) -> None:
-        self.results_dir.mkdir(parents=True, exist_ok=True)
+        if self.resolved_storage_backend == "local":
+            self.results_dir.mkdir(parents=True, exist_ok=True)
         self.temp_upload_dir.mkdir(parents=True, exist_ok=True)
         if self.retain_uploaded_images:
             self.retained_uploads_dir.mkdir(parents=True, exist_ok=True)
-        if self.database_url.startswith("sqlite:///"):
+        if self.database_url.startswith("sqlite:///") and not self.database_url.startswith("sqlite:///:memory:"):
             db_path = Path(self.database_url.replace("sqlite:///", "", 1))
             db_path.parent.mkdir(parents=True, exist_ok=True)
+
+
+def _normalize_database_url(raw: str) -> str:
+    url = raw.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
 
 
 def _build_database_url() -> str:
@@ -189,7 +246,7 @@ def _build_database_url() -> str:
         if not p.is_absolute():
             p = PROJECT_ROOT / p
         return f"sqlite:///{p.as_posix()}"
-    return raw
+    return _normalize_database_url(raw)
 
 
 def get_settings() -> Settings:

@@ -12,13 +12,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, Sequence, Tuple
 
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-except ImportError:
-    matplotlib = None
-    plt = None
 import numpy as np
 import torch
 import torch.nn as nn
@@ -143,6 +136,10 @@ def save_calibration_plots(
     model_name: str = "Model",
 ) -> Dict[str, str]:
     """Generate reliability diagram and confidence histogram plots."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     out = Path(charts_dir)
     out.mkdir(parents=True, exist_ok=True)
 

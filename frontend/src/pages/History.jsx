@@ -124,7 +124,7 @@ export function History() {
   return (
     <PageContainer
       title="Prediction History"
-      subtitle="Inspect, filter, and manage real plant disease predictions stored in the backend SQLite database."
+      subtitle="Inspect, filter, and revisit real plant disease predictions stored in the persistent backend database."
       actions={
         <>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => loadHistory()}>
@@ -156,9 +156,9 @@ export function History() {
           <LoadingSpinner label="Loading prediction history…" />
         ) : error ? (
           <ErrorMessage
-            title="Unable to load history"
+            title="Prediction history service unavailable"
             message={error}
-            recoveryHint="Confirm the Phase 7 FastAPI backend is running and click Try again."
+            recoveryHint="Confirm the FloraGuard AI backend and database are reachable, then click Try again."
             onRetry={() => loadHistory()}
           />
         ) : sortedRecords.length === 0 ? (

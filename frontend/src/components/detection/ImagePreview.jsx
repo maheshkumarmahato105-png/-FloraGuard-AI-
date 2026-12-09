@@ -12,6 +12,8 @@ import ErrorMessage from '../common/ErrorMessage';
 export function ImagePreview({
   file,
   source = 'upload',
+  optimizationMeta = null,
+  isOptimizing = false,
   maxBytes = DEFAULT_MAX_UPLOAD_BYTES,
   supportedFormats = DEFAULT_ALLOWED_FORMATS,
   onReplace,
@@ -98,6 +100,15 @@ export function ImagePreview({
             {dimensions ? ` · ${dimensions.width} × ${dimensions.height}px` : ''}
             {source === 'camera' ? ' · Captured via camera' : ' · Uploaded file'}
           </div>
+          {isOptimizing ? (
+            <div style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', marginTop: 4, fontWeight: 600 }}>
+              Optimizing oversized photo to ≤ 512 px for fast upload…
+            </div>
+          ) : optimizationMeta?.wasOptimized ? (
+            <div className="tabular" style={{ fontSize: '0.78rem', color: 'var(--status-healthy)', marginTop: 4, fontWeight: 600 }}>
+              Optimized for upload: {optimizationMeta.optimizedWidth} × {optimizationMeta.optimizedHeight}px ({formatBytes(optimizationMeta.optimizedSize)})
+            </div>
+          ) : null}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

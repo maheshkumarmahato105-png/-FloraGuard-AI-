@@ -15,6 +15,28 @@ services:
         value: INFO
       - key: INFERENCE_DEVICE
         value: cpu
+      - key: MAX_UPLOAD_SIZE_BYTES
+        value: "10485760"
+      - key: MAX_DECODE_DIMENSION
+        value: "768"
+      - key: MAX_IMAGE_PIXELS
+        value: "40000000"
       - key: CORS_ORIGINS
-        value: "http://localhost:5173,http://127.0.0.1:5173,https://*.vercel.app"
+        value: "http://localhost:5173,http://127.0.0.1:5173,https://flora-guard-ai-eight.vercel.app,https://*.vercel.app"
+      - key: DATABASE_URL
+        sync: false
+      - key: OBJECT_STORAGE_BACKEND
+        value: auto
+      - key: OBJECT_STORAGE_ENDPOINT
+        sync: false
+      - key: OBJECT_STORAGE_BUCKET
+        sync: false
+      - key: OBJECT_STORAGE_REGION
+        value: auto
+      - key: OBJECT_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: OBJECT_STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: OBJECT_STORAGE_PREFIX
+        value: "floraguard/results/"
     healthCheckPath: /api/v1/health

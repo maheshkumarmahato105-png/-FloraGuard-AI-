@@ -44,7 +44,7 @@ export function Settings({ healthState }) {
           <ErrorMessage
             title="Backend unreachable"
             message={error}
-            recoveryHint={`Confirm the Phase 7 FastAPI server is listening at ${currentUrl} and retry.`}
+            recoveryHint={`Confirm the FloraGuard AI FastAPI backend is reachable at ${currentUrl} and retry.`}
             onRetry={refresh}
           />
         </div>
@@ -119,7 +119,17 @@ export function Settings({ healthState }) {
             <div className="kv-row">
               <dt className="kv-label">Database Status</dt>
               <dd className="kv-value" style={{ margin: 0 }}>
-                {health?.database_status || '—'}
+                {health?.database_status
+                  ? `${health.database_status}${health.database_backend ? ` (${health.database_backend})` : ''}`
+                  : '—'}
+              </dd>
+            </div>
+            <div className="kv-row">
+              <dt className="kv-label">Artifact Storage</dt>
+              <dd className="kv-value" style={{ margin: 0 }}>
+                {health?.storage_status
+                  ? `${health.storage_status}${health.storage_backend ? ` (${health.storage_backend})` : ''}`
+                  : '—'}
               </dd>
             </div>
             <div className="kv-row">
@@ -224,7 +234,7 @@ export function Settings({ healthState }) {
               Theme Preference
             </h2>
             <p className="card-subtitle">
-              Choose between the signature deep botanical dark interface and high-contrast light mode.
+              Choose between high-contrast light mode (default) and the deep botanical dark theme.
             </p>
           </div>
         </div>

@@ -33,14 +33,12 @@ if str(ML_SRC_DIR) not in sys.path:
 
 try:
     from ml.src.config_loader import load_class_mapping, load_dataset_config
-    from ml.src.evaluation.calibration import softmax_numpy
-    from ml.src.evaluation.evaluate import verify_trained_checkpoint
+    from ml.src.models.checkpoint_verifier import softmax_numpy, verify_trained_checkpoint
     from ml.src.models.model_factory import create_model, load_model_config, resolve_verified_classes
     from ml.src.preprocess import get_eval_transform
 except ImportError:
     from config_loader import load_class_mapping, load_dataset_config
-    from evaluation.calibration import softmax_numpy
-    from evaluation.evaluate import verify_trained_checkpoint
+    from models.checkpoint_verifier import softmax_numpy, verify_trained_checkpoint
     from models.model_factory import create_model, load_model_config, resolve_verified_classes
     from preprocess import get_eval_transform
 
@@ -219,9 +217,9 @@ class ModelService:
 
         with self.lock:
             self.model.eval()
-            with torch.no_grad():
+            with torch.inference_mode():
                 logits = self.model(input_tensor.to(self.device))
-            logits_np = logits.detach().cpu().numpy()
+            logits_np = logits.detach().cpu().numpy().copy()
 
         probs_np = softmax_numpy(logits_np, temperature=self.temperature)
         return logits_np[0], probs_np[0]

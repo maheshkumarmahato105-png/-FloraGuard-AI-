@@ -1,17 +1,16 @@
-# PlantDiseaseAI — Production Backend Dependencies
+# PlantDiseaseAI — Lightweight Production Backend Serving Dependencies
+# (Offline training/evaluation dependencies live in root requirements.txt)
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 pydantic>=2.9.0
 python-multipart>=0.0.12
 python-dotenv>=1.0.1
 sqlalchemy>=2.0.35
+alembic>=1.14.0
+psycopg[binary]>=3.2.0
+boto3>=1.35.0
 opencv-python-headless>=4.10.0
 pillow>=10.4.0
 numpy>=1.26.4
-pandas>=2.2.0
-scikit-learn>=1.5.0
-matplotlib>=3.8.0
-tqdm>=4.66.0
 pyyaml>=6.0.2
 httpx>=0.27.0
-pytest>=8.3.0

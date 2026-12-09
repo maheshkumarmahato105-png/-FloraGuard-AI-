@@ -64,6 +64,9 @@ class HistoryService:
             explanation_method=(explanation.get("method") if explanation and explanation.get("available") else None),
             heatmap_filename=(explanation.get("heatmap_filename") if explanation else None),
             overlay_filename=(explanation.get("overlay_filename") if explanation else None),
+            storage_backend=(explanation.get("storage_backend") if explanation and explanation.get("available") else None),
+            heatmap_object_key=(explanation.get("heatmap_object_key") if explanation else None),
+            overlay_object_key=(explanation.get("overlay_object_key") if explanation else None),
         )
         return repo.create(row)
 
@@ -98,8 +101,10 @@ class HistoryService:
             raise RecordNotFoundError(f"Prediction history record '{request_id}' was not found.")
 
         self.explanation_service.delete_artifacts(
-            deleted.heatmap_filename,
-            deleted.overlay_filename,
+            heatmap_filename=deleted.heatmap_filename,
+            overlay_filename=deleted.overlay_filename,
+            heatmap_object_key=deleted.heatmap_object_key,
+            overlay_object_key=deleted.overlay_object_key,
         )
         if deleted.image_retained:
             self.image_service.delete_retained_image(deleted.image_id)

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from ...core.exceptions import RecordNotFoundError
+from ...database.repository import PredictionHistoryRepository
 from ...schemas.prediction import PredictionResponse
 
 router = APIRouter(tags=["Prediction"])
@@ -46,13 +46,27 @@ async def predict_plant_disease(
 
 @router.get(
     "/explanations/{filename}",
-    summary="Serve a generated Grad-CAM heatmap or overlay PNG from the controlled results folder",
-    response_class=FileResponse,
+    summary="Serve a generated Grad-CAM heatmap or overlay PNG from active artifact storage",
 )
-def get_explanation_artifact(request: Request, filename: str) -> FileResponse:
-    """Serve explanation PNGs strictly from the controlled results directory (blocks path traversal)."""
+def get_explanation_artifact(request: Request, filename: str) -> Response:
+    """Serve explanation PNGs strictly via validated filename/object key (blocks traversal)."""
     explanation_service = request.app.state.explanation_service
-    artifact_path = explanation_service.resolve_safe_artifact_path(filename)
-    if artifact_path is None:
+    object_key = None
+    # Look up persisted object key cleanly when filename matches {request_id}_(heatmap|overlay).png
+    if "_" in filename:
+        req_id = filename.split("_", 1)[0]
+        try:
+            with request.app.state.db_manager.SessionLocal() as db:
+                rec = PredictionHistoryRepository(db).get_by_request_id(req_id)
+                if rec is not None:
+                    if filename == rec.heatmap_filename:
+                        object_key = rec.heatmap_object_key
+                    elif filename == rec.overlay_filename:
+                        object_key = rec.overlay_object_key
+        except Exception:
+            object_key = None
+
+    png_bytes = explanation_service.get_artifact_bytes(filename, object_key=object_key)
+    if png_bytes is None:
         raise RecordNotFoundError("Requested explanation image was not found.")
-    return FileResponse(path=str(artifact_path), media_type="image/png")
+    return Response(content=png_bytes, media_type="image/png")

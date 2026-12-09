@@ -29,6 +29,7 @@ from .services.image_service import ImageService
 from .services.leaf_validation_service import LeafValidationService
 from .services.model_service import ModelService
 from .services.prediction_service import PredictionService
+from .services.storage_service import ArtifactStorageService
 from .services.uncertainty_service import UncertaintyService
 
 
@@ -91,9 +92,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     db_manager = DatabaseManager(cfg.database_url)
     model_service = ModelService(cfg)
     image_service = ImageService(cfg)
+    storage_service = ArtifactStorageService(cfg)
     uncertainty_service = UncertaintyService(cfg)
     leaf_validation_service = LeafValidationService()
-    explanation_service = ExplanationService(cfg, model_service)
+    explanation_service = ExplanationService(cfg, model_service, storage_service=storage_service)
     disease_info_service = DiseaseInformationService()
     history_service = HistoryService(image_service=image_service, explanation_service=explanation_service)
     prediction_service = PredictionService(
@@ -111,22 +113,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.state.db_manager = db_manager
     app.state.model_service = model_service
     app.state.image_service = image_service
+    app.state.storage_service = storage_service
     app.state.uncertainty_service = uncertainty_service
     app.state.leaf_validation_service = leaf_validation_service
     app.state.explanation_service = explanation_service
     app.state.disease_info_service = disease_info_service
     app.state.history_service = history_service
     app.state.prediction_service = prediction_service
-
-    # Explicit CORS origins + Vercel deployment preview regex
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=cfg.cors_origins,
-        allow_origin_regex=r"^https:\/\/.*\.vercel\.app$",
-        allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
 
     rate_limiter = _InMemoryRateLimiter(cfg.rate_limit_per_minute)
 
@@ -185,6 +178,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             },
         )
         return response
+
+    # Registered AFTER @app.middleware("http") so CORSMiddleware is the OUTERMOST ASGI layer,
+    # guaranteeing 429 rate-limit and sanitized 4xx/5xx JSON responses still receive CORS headers.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origins,
+        allow_origin_regex=r"^https:\/\/.*\.vercel\.app$",
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     register_exception_handlers(app)
 

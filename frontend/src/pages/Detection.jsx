@@ -10,6 +10,7 @@ import ErrorMessage from '../components/common/ErrorMessage';
 import { usePrediction } from '../hooks/usePrediction';
 import { useToast } from '../context/ToastContext';
 import { formatBytes } from '../utils/formatters';
+import { optimizeImageForUpload } from '../utils/imageOptimizer';
 import { DEFAULT_ALLOWED_FORMATS, DEFAULT_MAX_UPLOAD_BYTES } from '../utils/validators';
 
 export function Detection({ healthState }) {
@@ -21,6 +22,10 @@ export function Detection({ healthState }) {
   const initialMode = searchParams.get('mode') === 'camera' ? 'camera' : 'upload';
   const [inputMode, setInputMode] = useState(initialMode);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [optimizedFile, setOptimizedFile] = useState(null);
+  const [optimizationMeta, setOptimizationMeta] = useState(null);
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [optimizationError, setOptimizationError] = useState(null);
   const [fileSource, setFileSource] = useState('upload');
   const [generateExplanation, setGenerateExplanation] = useState(true);
 
@@ -49,29 +54,53 @@ export function Detection({ healthState }) {
     setSearchParams(nextMode === 'camera' ? { mode: 'camera' } : {});
   };
 
-  const handleFileSelected = (file, source) => {
+  const handleFileSelected = async (file, source) => {
     resetPrediction();
+    setOptimizationError(null);
     setSelectedFile(file);
+    setOptimizedFile(null);
+    setOptimizationMeta(null);
     setFileSource(source);
+    setIsOptimizing(true);
+
+    try {
+      const opt = await optimizeImageForUpload(file);
+      setOptimizedFile(opt.file);
+      setOptimizationMeta(opt);
+    } catch (err) {
+      setSelectedFile(null);
+      setOptimizedFile(null);
+      setOptimizationMeta(null);
+      setOptimizationError(err?.message || 'Selected image could not be processed.');
+    } finally {
+      setIsOptimizing(false);
+    }
   };
 
   const handleRemoveFile = () => {
     resetPrediction();
     setSelectedFile(null);
+    setOptimizedFile(null);
+    setOptimizationMeta(null);
+    setOptimizationError(null);
   };
 
   const handleRetake = () => {
     resetPrediction();
     setSelectedFile(null);
+    setOptimizedFile(null);
+    setOptimizationMeta(null);
+    setOptimizationError(null);
     handleModeChange('camera');
   };
 
   const handleAnalyze = async () => {
-    if (!selectedFile || isSubmitting) return;
+    const fileToSubmit = optimizedFile || selectedFile;
+    if (!fileToSubmit || isSubmitting || isOptimizing) return;
 
-    const enriched = await predict(selectedFile, {
+    const enriched = await predict(fileToSubmit, {
       generateExplanation,
-      fileName: selectedFile.name,
+      fileName: fileToSubmit.name || selectedFile?.name,
     });
     if (!enriched?.response?.request_id) {
       return;
@@ -193,12 +222,14 @@ export function Detection({ healthState }) {
             <ImagePreview
               file={selectedFile}
               source={fileSource}
+              optimizationMeta={optimizationMeta}
+              isOptimizing={isOptimizing}
               maxBytes={maxBytes}
               supportedFormats={supportedFormats}
               onReplace={handleFileSelected}
               onRemove={handleRemoveFile}
               onRetake={handleRetake}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isOptimizing}
             />
           ) : inputMode === 'upload' ? (
             <ImageUploader
@@ -214,6 +245,16 @@ export function Detection({ healthState }) {
               disabled={isSubmitting}
             />
           )}
+
+          {optimizationError ? (
+            <div style={{ marginTop: 16 }}>
+              <ErrorMessage
+                title="Invalid image"
+                message={optimizationError}
+                recoveryHint={`Choose a readable ${supportedFormats.join(', ')} image under ${formatBytes(maxBytes)}.`}
+              />
+            </div>
+          ) : null}
 
           <DetectionProgress
             stage={stage}
@@ -305,15 +346,17 @@ export function Detection({ healthState }) {
             type="button"
             className="btn btn-primary btn-lg"
             style={{ width: '100%' }}
-            disabled={!selectedFile || isSubmitting}
+            disabled={!selectedFile || isSubmitting || isOptimizing}
             onClick={handleAnalyze}
           >
             <ScanSearch size={18} aria-hidden="true" />
-            {isSubmitting
-              ? stage === 'uploading'
-                ? `Uploading (${uploadProgress}%)…`
-                : 'Analyzing Leaf…'
-              : 'Analyze Plant Leaf'}
+            {isOptimizing
+              ? 'Optimizing Image…'
+              : isSubmitting
+                ? stage === 'uploading'
+                  ? `Uploading (${uploadProgress}%)…`
+                  : 'Analyzing Leaf…'
+                : 'Analyze Plant Leaf'}
           </button>
 
           <div

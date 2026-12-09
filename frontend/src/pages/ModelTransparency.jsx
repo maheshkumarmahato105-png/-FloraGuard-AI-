@@ -210,7 +210,7 @@ export function ModelTransparency({ healthState }) {
           </dl>
 
           <div className="xai-caption" style={{ marginTop: 14 }}>
-            <strong>Known Limitations:</strong> Sensitivity to warm/cool lighting tints (`72%–80%`
+            <strong>Known Limitations:</strong> Sensitivity to warm/cool lighting tints (72%–80%
             under synthetic color shifts), clutter in wide-field shots, and 10 of 38 classes lacking
             external PlantDoc field samples. Unsupported plant species are not independently classified
             and may be flagged as uncertain or rejected by foliage checks.

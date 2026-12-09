@@ -11,6 +11,10 @@ class HealthResponse(BaseModel):
     status: str = Field(..., description="Overall API health: healthy | degraded | unhealthy")
     api_status: str
     database_status: str
+    database_backend: str = "sqlite"
+    storage_backend: str = "local"
+    storage_status: str = "local"
+    storage_ready: bool = True
     model_ready: bool
     model_status_detail: str
     inference_device: str
@@ -33,6 +37,9 @@ class SystemInfoResponse(BaseModel):
     explanation_method: str
     explanation_disclaimer: str
     image_retention_enabled: bool
+    database_backend: str = "sqlite"
+    storage_backend: str = "local"
+    persistent_storage_configured: bool = False
 
 
 class ErrorResponse(BaseModel):

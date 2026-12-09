@@ -48,31 +48,29 @@ class LeafValidationService:
         self.min_excess_green = min_excess_green
 
     def validate_image(self, rgb_image: Image.Image) -> LeafValidationResult:
-        """Inspect image for photographic quality and botanical leaf features."""
-        arr = np.array(rgb_image.convert("RGB"))
-        h, w, _ = arr.shape
+        """Inspect image for photographic quality and botanical leaf features using bounded buffers."""
+        src = rgb_image if rgb_image.mode == "RGB" else rgb_image.convert("RGB")
+        w, h = src.size
 
-        # Scale-normalized working view (max side <= 384 px) prevents high-res 4K photos
-        # from being falsely flagged blurry due to pixel-level Laplacian scaling.
-        max_dim = max(h, w)
+        # Scale-normalized working view (max side <= 384 px) BEFORE converting to NumPy arrays
+        # so high-res uploads never allocate large full-resolution RGB/float64 buffers.
+        max_dim = max(w, h)
         if max_dim > 384:
             scale = 384.0 / max_dim
             nw, nh = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
-            arr_norm = cv2.resize(arr, (nw, nh), interpolation=cv2.INTER_AREA)
+            norm_pil = src.resize((nw, nh), Image.Resampling.BILINEAR)
+            arr_norm = np.asarray(norm_pil, dtype=np.uint8)
         else:
-            arr_norm = arr
+            arr_norm = np.asarray(src, dtype=np.uint8)
 
         # -------------------------------------------------------------
-        # 1. Photographic Quality Assessment
+        # 1. Photographic Quality Assessment (bounded <= 384px float32)
         # -------------------------------------------------------------
-        gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
-        gray_norm = cv2.cvtColor(arr_norm, cv2.COLOR_RGB2GRAY) if max_dim > 384 else gray
-        lap_raw = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-        lap_norm = float(cv2.Laplacian(gray_norm, cv2.CV_64F).var())
-        lap_var = max(lap_raw, lap_norm) if max_dim > 384 else lap_raw
-        mean_lum = float(np.mean(gray))
-        std_lum = float(np.std(gray))
-        clipped_white_ratio = float(np.mean(gray >= 248))
+        gray_norm = cv2.cvtColor(arr_norm, cv2.COLOR_RGB2GRAY)
+        lap_var = float(cv2.Laplacian(gray_norm, cv2.CV_32F).var())
+        mean_lum = float(np.mean(gray_norm))
+        std_lum = float(np.std(gray_norm))
+        clipped_white_ratio = float(np.mean(gray_norm >= 248))
 
         quality_reasons: List[str] = []
         if lap_var < self.min_lap_var:

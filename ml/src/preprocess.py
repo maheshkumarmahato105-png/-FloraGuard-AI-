@@ -37,7 +37,6 @@ try:
 except ImportError:
     def tqdm(iterable, *args, **kwargs):
         return iterable
-import pandas as pd
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
@@ -241,6 +240,8 @@ def _process_single_row(
 
 def run_preprocessing(config_path: str | None = None, max_workers: int = 8) -> Dict[str, Any]:
     """Materialize deterministic 224x224 aspect-ratio-preserved RGB processed images for all active splits."""
+    import pandas as pd
+
     config = load_dataset_config(config_path)
     metadata_dir = resolve_path(config, "metadata_dir")
     processed_dir = resolve_path(config, "processed_dir")

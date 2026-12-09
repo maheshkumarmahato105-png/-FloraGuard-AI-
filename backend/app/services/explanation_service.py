@@ -14,6 +14,7 @@ Features:
 from __future__ import annotations
 
 import gc
+from io import BytesIO
 import logging
 from pathlib import Path
 import sys
@@ -27,6 +28,7 @@ import torch.nn as nn
 
 from ..core.config import PROJECT_ROOT, Settings
 from .model_service import ModelService
+from .storage_service import ArtifactStorageService, sanitize_artifact_filename
 
 ML_SRC_DIR = PROJECT_ROOT / "ml" / "src"
 if str(ML_SRC_DIR) not in sys.path:
@@ -66,11 +68,17 @@ def _find_target_conv_layer(model: nn.Module) -> nn.Module:
 
 
 class ExplanationService:
-    """Generates Grad-CAM heatmaps and leaf overlays under a controlled results directory."""
+    """Generates Grad-CAM heatmaps and leaf overlays stored in the active artifact backend."""
 
-    def __init__(self, settings: Settings, model_service: ModelService) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        model_service: ModelService,
+        storage_service: Optional[ArtifactStorageService] = None,
+    ) -> None:
         self.settings = settings
         self.model_service = model_service
+        self.storage_service = storage_service or ArtifactStorageService(settings)
 
     def generate_gradcam(
         self,
@@ -116,24 +124,27 @@ class ExplanationService:
             heatmap_rgb = cv2.cvtColor(heatmap_bgr, cv2.COLOR_BGR2RGB)
             overlay_rgb = np.uint8(np.clip(0.58 * base_np_rgb + 0.42 * heatmap_rgb, 0, 255))
 
-            self.settings.results_dir.mkdir(parents=True, exist_ok=True)
             safe_id = "".join(ch for ch in request_id if ch.isalnum())[:32]
             heatmap_name = f"{safe_id}_heatmap.png"
             overlay_name = f"{safe_id}_overlay.png"
 
-            Image.fromarray(heatmap_rgb, mode="RGB").save(
-                self.settings.results_dir / heatmap_name, format="PNG"
-            )
-            Image.fromarray(overlay_rgb, mode="RGB").save(
-                self.settings.results_dir / overlay_name, format="PNG"
-            )
+            hm_buf = BytesIO()
+            Image.fromarray(heatmap_rgb, mode="RGB").save(hm_buf, format="PNG")
+            hm_stored = self.storage_service.put_png(heatmap_name, hm_buf.getvalue())
+
+            ov_buf = BytesIO()
+            Image.fromarray(overlay_rgb, mode="RGB").save(ov_buf, format="PNG")
+            ov_stored = self.storage_service.put_png(overlay_name, ov_buf.getvalue())
 
             return {
                 "available": True,
                 "requested": True,
                 "method": "Grad-CAM",
-                "heatmap_filename": heatmap_name,
-                "overlay_filename": overlay_name,
+                "heatmap_filename": hm_stored.filename,
+                "overlay_filename": ov_stored.filename,
+                "storage_backend": ov_stored.backend,
+                "heatmap_object_key": hm_stored.object_key,
+                "overlay_object_key": ov_stored.object_key,
                 "note": GRADCAM_DISCLAIMER,
             }
         except Exception as exc:
@@ -172,10 +183,17 @@ class ExplanationService:
         with self.model_service.lock:
             fwd_handle = target_layer.register_forward_hook(_fwd_hook)
             bwd_handle = target_layer.register_full_backward_hook(_bwd_hook)
+            x = None
+            logits = None
+            score = None
+            act = None
+            grad = None
+            weights = None
+            cam = None
             try:
                 model.eval()
                 model.zero_grad(set_to_none=True)
-                x = input_tensor.to(device).detach().requires_grad_(True)
+                x = input_tensor.to(device).clone().detach().requires_grad_(True)
                 with torch.enable_grad():
                     logits = model(x)
                     score = logits[0, int(target_class_idx)]
@@ -201,27 +219,27 @@ class ExplanationService:
                 bwd_handle.remove()
                 activations.clear()
                 gradients.clear()
+                del logits, score, act, grad, weights, cam, x
                 model.zero_grad(set_to_none=True)
-                gc.collect()
+                gc.collect(0)
 
     def resolve_safe_artifact_path(self, filename: str) -> Optional[Path]:
         """Resolve an explanation filename strictly inside `settings.results_dir` (blocks traversal)."""
-        if not filename or "/" in filename or "\\" in filename or ".." in filename:
-            return None
-        if not filename.endswith(".png"):
-            return None
-        root = self.settings.results_dir.resolve()
-        candidate = (root / filename).resolve()
-        if candidate.parent != root or not candidate.is_file():
-            return None
-        return candidate
+        return self.storage_service.resolve_local_path(filename)
 
-    def delete_artifacts(self, heatmap_filename: Optional[str], overlay_filename: Optional[str]) -> None:
-        for fname in (heatmap_filename, overlay_filename):
-            if fname:
-                p = self.resolve_safe_artifact_path(fname)
-                if p is not None:
-                    try:
-                        p.unlink()
-                    except OSError:
-                        pass
+    def get_artifact_bytes(self, filename: str, object_key: Optional[str] = None) -> Optional[bytes]:
+        if sanitize_artifact_filename(filename) is None:
+            return None
+        return self.storage_service.get_png(filename, object_key=object_key)
+
+    def delete_artifacts(
+        self,
+        heatmap_filename: Optional[str],
+        overlay_filename: Optional[str],
+        heatmap_object_key: Optional[str] = None,
+        overlay_object_key: Optional[str] = None,
+    ) -> None:
+        if heatmap_filename:
+            self.storage_service.delete_artifact(heatmap_filename, object_key=heatmap_object_key)
+        if overlay_filename:
+            self.storage_service.delete_artifact(overlay_filename, object_key=overlay_object_key)

@@ -39,6 +39,7 @@ if str(SRC_DIR) not in sys.path:
 from config_loader import PROJECT_ROOT, load_class_mapping, load_dataset_config
 from datasets.plant_dataset import PlantDiseaseDataset
 from models import create_model, load_model_config, resolve_verified_classes
+from models.checkpoint_verifier import verify_trained_checkpoint  # re-exported for offline evaluation scripts/tests
 from preprocess import get_eval_transform
 
 from evaluation.calibration import evaluate_calibration, softmax_numpy
@@ -59,78 +60,6 @@ DEFAULT_EXPERIMENTS = [
     ("agrivision_cnn", "exp_a_agrivision_cnn"),
     ("resnet18_baseline", "exp_c_resnet18_scratch"),
 ]
-
-
-def verify_trained_checkpoint(
-    checkpoint_path: Path,
-    expected_arch: str,
-) -> Dict[str, Any]:
-    """Verify that a checkpoint exists, loads cleanly, and represents a genuinely trained model."""
-    if not checkpoint_path.exists():
-        return {
-            "architecture_name": expected_arch,
-            "checkpoint_path": str(checkpoint_path),
-            "exists": False,
-            "valid_trained_checkpoint": False,
-            "reason": "Trained checkpoint file not found (Phase 4 training has not been executed for this model).",
-            "file_size_mb": None,
-            "epoch": None,
-            "best_val_macro_f1": None,
-        }
-
-    try:
-        ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-        required = {"model_state_dict", "class_names", "architecture_name", "epoch"}
-        missing = required - set(ckpt.keys())
-        if missing:
-            return {
-                "architecture_name": expected_arch,
-                "checkpoint_path": str(checkpoint_path),
-                "exists": True,
-                "valid_trained_checkpoint": False,
-                "reason": f"Checkpoint missing required keys: {sorted(missing)}",
-                "file_size_mb": round(checkpoint_path.stat().st_size / (1024**2), 3),
-                "epoch": None,
-                "best_val_macro_f1": None,
-            }
-
-        epoch = int(ckpt.get("epoch", 0))
-        is_trained = bool(ckpt.get("is_trained", epoch >= 1))
-        if not is_trained or epoch < 1:
-            return {
-                "architecture_name": expected_arch,
-                "checkpoint_path": str(checkpoint_path),
-                "exists": True,
-                "valid_trained_checkpoint": False,
-                "reason": "Checkpoint is marked untrained (epoch < 1); refusing to evaluate as a trained model.",
-                "file_size_mb": round(checkpoint_path.stat().st_size / (1024**2), 3),
-                "epoch": epoch,
-                "best_val_macro_f1": None,
-            }
-
-        return {
-            "architecture_name": str(ckpt["architecture_name"]),
-            "checkpoint_path": str(checkpoint_path),
-            "exists": True,
-            "valid_trained_checkpoint": True,
-            "reason": "Verified trained checkpoint.",
-            "file_size_mb": round(checkpoint_path.stat().st_size / (1024**2), 3),
-            "epoch": epoch,
-            "best_val_macro_f1": ckpt.get("best_val_macro_f1"),
-            "num_classes": len(ckpt["class_names"]),
-            "class_names": ckpt["class_names"],
-        }
-    except Exception as exc:
-        return {
-            "architecture_name": expected_arch,
-            "checkpoint_path": str(checkpoint_path),
-            "exists": True,
-            "valid_trained_checkpoint": False,
-            "reason": f"Checkpoint failed integrity load: {exc}",
-            "file_size_mb": round(checkpoint_path.stat().st_size / (1024**2), 3),
-            "epoch": None,
-            "best_val_macro_f1": None,
-        }
 
 
 @torch.no_grad()

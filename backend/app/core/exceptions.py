@@ -7,9 +7,10 @@ NEVER leaked in HTTP responses while logging diagnostics internally.
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
@@ -80,6 +81,20 @@ class RecordNotFoundError(BackendError):
 
 def _get_request_id(request: Request) -> str:
     return getattr(request.state, "request_id", None) or uuid.uuid4().hex
+
+
+_VERCEL_ORIGIN_RE = re.compile(r"^https://.*\.vercel\.app$")
+
+
+def _apply_cors_if_allowed(request: Request, response: Response) -> None:
+    origin = request.headers.get("origin")
+    if not origin:
+        return
+    cfg = getattr(request.app.state, "settings", None)
+    allowed = list(getattr(cfg, "cors_origins", [])) if cfg is not None else []
+    if origin in allowed or _VERCEL_ORIGIN_RE.match(origin):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -153,7 +168,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             "Unhandled backend exception",
             extra={"request_id": req_id, "status_code": 500, "path": request.url.path},
         )
-        return JSONResponse(
+        resp = JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
                 "request_id": req_id,
@@ -162,3 +177,5 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "detail": "An unexpected internal server error occurred. Reference your request_id when reporting.",
             },
         )
+        _apply_cors_if_allowed(request, resp)
+        return resp
