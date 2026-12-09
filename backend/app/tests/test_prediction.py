@@ -104,7 +104,7 @@ def test_predict_mocked_confident_and_uncertain_rejection_and_upload_errors(tmp_
         assert len(body["disease_information"]["symptoms"]) > 0
         assert "educational" in body["disease_information"]["disclaimer"].lower()
 
-        # 2. Mocked uniform (high-entropy, low-confidence) prediction -> MUST reject as `uncertain`
+        # 2. Mocked uniform (high-entropy, low-confidence) prediction -> MUST flag as `uncertain` with top-3 candidates & advisory_only guidance
         uncertain_probs = np.full(len(ms.class_names), 1.0 / len(ms.class_names), dtype=np.float64)
         ms.predict_tensor = lambda _tensor: (np.zeros(len(ms.class_names)), uncertain_probs)
 
@@ -115,9 +115,12 @@ def test_predict_mocked_confident_and_uncertain_rejection_and_upload_errors(tmp_
         assert res_unc.status_code == 200
         unc = res_unc.json()
         assert unc["status"] == "uncertain"
-        assert unc["prediction"] is None
-        assert unc["disease_information"] is None
+        assert unc["prediction"] is not None
+        assert len(unc["prediction"]["top_predictions"]) == 3
+        assert unc["disease_information"] is not None
+        assert unc["disease_information"]["advisory_only"] is True
         assert unc["uncertainty"]["is_uncertain"] is True
+        assert unc["uncertainty"]["confidence_tier"] == "ood_unreliable"
         assert len(unc["uncertainty"]["rejection_reasons"]) >= 1
 
         # 3. Invalid uploads -> 415 / 400 / 413

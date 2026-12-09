@@ -105,41 +105,7 @@ class PredictionService:
         input_tensor = self.model_service.preprocess_image(decoded.rgb_image)
         raw_logits, probs = self.model_service.predict_tensor(input_tensor)
 
-        # 4. Evaluate uncertainty & rejection policy
-        uncertainty = self.uncertainty_service.evaluate(probs, raw_logits=raw_logits)
-
-        checkpoint_id = self.model_service.checkpoint_id or "unavailable"
-        model_name = self.model_service.model_name
-        device_type = self.model_service.device.type
-
-        # 5. If rejected due to uncertainty, NEVER claim a disease diagnosis or treatment
-        if uncertainty["is_uncertain"]:
-            record = self.history_service.record_prediction(
-                db=db,
-                request_id=request_id,
-                status="uncertain",
-                uncertainty=uncertainty,
-                model_name=model_name,
-                checkpoint_id=checkpoint_id,
-                image_id=decoded.image_id,
-                image_retained=self.settings.retain_uploaded_images,
-                prediction=None,
-                explanation=None,
-            )
-            return build_prediction_response(
-                request_id=request_id,
-                created_at=record.created_at or datetime.now(timezone.utc),
-                model_name=model_name,
-                checkpoint_id=checkpoint_id,
-                inference_device=device_type,
-                uncertainty=uncertainty,
-                prediction=None,
-                explanation=None,
-                disease_info=None,
-                api_prefix=self.settings.api_v1_prefix,
-            )
-
-        # 6. Build top-K verified predictions
+        # 4. Build top-K candidates first so uncertainty evaluation can check species agreement
         k = min(self.settings.top_k_predictions, len(self.model_service.class_names))
         top_indices = np.argsort(probs)[::-1][:k]
         top_predictions = []
@@ -169,7 +135,23 @@ class PredictionService:
             "top_predictions": top_predictions,
         }
 
-        # 7. Optional Grad-CAM explanation (failure-tolerant)
+        # 5. Evaluate uncertainty, OOD gate, species consistency, and confidence tier
+        uncertainty = self.uncertainty_service.evaluate(
+            probs,
+            raw_logits=raw_logits,
+            top_k_species=[item["plant_name"] for item in top_predictions],
+        )
+
+        checkpoint_id = self.model_service.checkpoint_id or "unavailable"
+        model_name = self.model_service.model_name
+        device_type = self.model_service.device.type
+        cal_temp = round(float(self.model_service.temperature), 4)
+        calibration_note = (
+            f"Softmax scores scaled at T={cal_temp} (Track B field-adapted checkpoint; PlantVillage test "
+            "ECE=0.0270; PlantDoc field test N=236 ECE=0.1303). AI confidence is not guaranteed accuracy."
+        )
+
+        # 6. Optional Grad-CAM explanation (failure-tolerant)
         if generate_explanation:
             explanation_payload = self.explanation_service.generate_gradcam(
                 rgb_image=decoded.rgb_image,
@@ -187,7 +169,7 @@ class PredictionService:
                 "note": "Explanation was not requested. Pass generate_explanation=true to compute approximate Grad-CAM attention maps.",
             }
 
-        # 8. Retrieve educational disease metadata
+        # 7. Retrieve educational disease / symptom / advisory metadata
         disease_info = self.disease_info_service.get_information(
             canonical_class=best_pred["class_name"],
             plant_name=best_pred["plant_name"],
@@ -195,10 +177,37 @@ class PredictionService:
             is_healthy=best_pred["is_healthy"],
         )
 
-        # 9. Determine precise status: healthy vs disease_detected
-        prediction_status = "healthy" if best_pred["is_healthy"] else "disease_detected"
+        # 8. Determine honest status and user-facing framing
+        advisory_message: Optional[str] = None
+        if uncertainty["is_uncertain"]:
+            prediction_status = "uncertain"
+            if disease_info is not None:
+                disease_info = dict(disease_info)
+                disease_info["advisory_only"] = True
+                disease_info["disclaimer"] = (
+                    "Advisory only (uncertain prediction) — NOT a confirmed diagnosis. "
+                    "Verify physical symptoms carefully and consult an agronomist before any treatment. "
+                    + str(disease_info.get("disclaimer", ""))
+                )
+            if uncertainty.get("ood_detected") or uncertainty.get("species_consistent") is False:
+                advisory_message = (
+                    "Low reliability / out-of-domain signal or mixed species candidates detected. "
+                    "Treat the possibilities below strictly as unreliable hypotheses — NOT a confirmed diagnosis."
+                )
+            else:
+                advisory_message = (
+                    "Model confidence or top-2 separation is low for this valid leaf photo. "
+                    "Review the top-3 leading possibilities and verify symptoms before acting."
+                )
+        else:
+            prediction_status = "healthy" if best_pred["is_healthy"] else "disease_detected"
+            if uncertainty.get("confidence_tier") == "moderate":
+                advisory_message = (
+                    "Moderate AI confidence: the leaf passed reliability checks, but inspect the top-3 "
+                    "possibilities and symptom notes carefully."
+                )
 
-        # 10. Persist history record
+        # 9. Persist history record (keeps top-3 candidates for valid leaf scans)
         record = self.history_service.record_prediction(
             db=db,
             request_id=request_id,
@@ -220,8 +229,11 @@ class PredictionService:
             inference_device=device_type,
             uncertainty=uncertainty,
             status=prediction_status,
+            message=advisory_message,
             prediction=prediction_payload,
             explanation=explanation_payload,
             disease_info=disease_info,
+            calibration_temperature=cal_temp,
+            calibration_note=calibration_note,
             api_prefix=self.settings.api_v1_prefix,
         )

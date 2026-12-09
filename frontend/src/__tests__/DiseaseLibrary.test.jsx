@@ -59,7 +59,7 @@ describe('DiseaseLibrary & ModelTransparency', () => {
 
     expect(screen.getByRole('heading', { name: 'Model Transparency' })).toBeInTheDocument();
     expect(screen.getByText(/Laboratory Accuracy Does Not Guarantee Real-World Field Performance/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/99\.53%/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/9\.24%/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/97\.14%/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/29\.66%/).length).toBeGreaterThan(0);
   });
 });

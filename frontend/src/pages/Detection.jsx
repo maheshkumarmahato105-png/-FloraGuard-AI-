@@ -98,7 +98,9 @@ export function Detection({ healthState }) {
     } else if (isUncertain) {
       toastType = 'warning';
       toastTitle = 'Uncertain prediction';
-      toastMsg = 'Reliability thresholds were not met; no diagnosis was assigned.';
+      toastMsg = enriched.response.prediction
+        ? 'Low certainty or out-of-domain signal — showing leading possibilities with caution.'
+        : 'Reliability thresholds were not met; no diagnosis was assigned.';
     }
 
     addToast({

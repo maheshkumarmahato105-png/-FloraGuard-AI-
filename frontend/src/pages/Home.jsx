@@ -115,8 +115,8 @@ const FAQ_ITEMS = [
     a: 'If top probability, predictive entropy, top-2 margin, or feature activation fall outside calibrated safety limits, the system refuses to guess. This protects growers from acting on low-confidence predictions.',
   },
   {
-    q: 'Does a high PlantVillage test score mean 99% accuracy on outdoor farm photos?',
-    a: 'No. In our external PlantDoc field evaluation, accuracy dropped sharply from 99.53% (controlled lab backgrounds) to 9.24% (uncontrolled field photos). Always treat outputs as screening support and confirm with local agricultural extension specialists.',
+    q: 'Does a high PlantVillage test score mean 97% accuracy on outdoor farm photos?',
+    a: 'No. In our external PlantDoc held-out field evaluation (N = 236), Top-1 accuracy dropped from 97.14% (controlled lab backgrounds) to 29.66% (63.14% Top-3 coverage, 45.34% species match). Always treat outputs as screening support and confirm with local agricultural extension specialists.',
   },
   {
     q: 'Is the Grad-CAM overlay an exact pixel-level lesion mask?',
@@ -338,12 +338,12 @@ export function Home({ healthState }) {
                 <div className="section-kicker">Scientific Transparency</div>
                 <h2 className="section-title">Verified Model Performance &amp; Real-World Limits</h2>
                 <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.65, margin: '0 0 14px' }}>
-                  FloraGuard AI runs <strong>{MODEL_TRANSPARENCY_SPECS.architecture}</strong> trained on{' '}
-                  {MODEL_TRANSPARENCY_SPECS.datasets.plantVillage.trainCount} PlantVillage leaf images.
-                  While in-domain held-out test accuracy is{' '}
-                  <strong>{MODEL_TRANSPARENCY_SPECS.metrics.inDomainTest.accuracy}</strong>, external
-                  evaluation on uncontrolled PlantDoc field photos measured{' '}
-                  <strong>{MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.accuracy}</strong>.
+                  FloraGuard AI runs <strong>{MODEL_TRANSPARENCY_SPECS.architecture}</strong> (Track B field-adapted) trained on{' '}
+                  {MODEL_TRANSPARENCY_SPECS.datasets.plantVillage.trainCount} PlantVillage lab images plus{' '}
+                  1,970 PlantDoc field images. On strictly held-out test sets, in-domain PlantVillage accuracy is{' '}
+                  <strong>{MODEL_TRANSPARENCY_SPECS.metrics.inDomainTest.accuracy}</strong> while unseen PlantDoc
+                  field accuracy is <strong>{MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestAccuracy}</strong> Top-1
+                  (<strong>{MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestTop3Accuracy}</strong> Top-3).
                   Controlled lab accuracy does not guarantee equivalent real-world field performance.
                 </p>
                 <Link to="/transparency" className="btn btn-secondary">
@@ -363,12 +363,12 @@ export function Home({ healthState }) {
                   </div>
                 </div>
                 <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: 16 }}>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>PlantDoc External</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>PlantDoc Unseen Test</div>
                   <div className="tabular" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--status-warning)', marginTop: 4 }}>
-                    {MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.accuracy}
+                    {MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestAccuracy}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    2,554 uncontrolled field photos
+                    {MODEL_TRANSPARENCY_SPECS.metrics.externalFieldPlantDoc.rawTestTop3Accuracy} Top-3 · 236 field photos
                   </div>
                 </div>
               </div>

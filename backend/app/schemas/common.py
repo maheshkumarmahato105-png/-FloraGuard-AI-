@@ -25,6 +25,8 @@ class SystemInfoResponse(BaseModel):
     device_type: str
     checkpoint_available: bool
     checkpoint_id: Optional[str] = None
+    calibration_temperature: Optional[float] = None
+    calibration_note: Optional[str] = None
     supported_image_formats: List[str]
     max_upload_size_bytes: int
     explanation_available: bool

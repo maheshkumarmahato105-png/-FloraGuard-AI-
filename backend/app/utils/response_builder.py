@@ -26,6 +26,16 @@ def build_explanation_url(api_prefix: str, filename: Optional[str]) -> Optional[
     return f"{api_prefix}/explanations/{safe_name}"
 
 
+HARD_REJECTION_STATUSES = (
+    "non_plant",
+    "poor_quality",
+    "poor_image_quality",
+    "leaf_verification_unavailable",
+    "unsupported_plant",
+    "model_unavailable",
+)
+
+
 def build_prediction_response(
     request_id: str,
     created_at: datetime,
@@ -38,25 +48,29 @@ def build_prediction_response(
     prediction: Optional[Dict[str, Any]] = None,
     explanation: Optional[Dict[str, Any]] = None,
     disease_info: Optional[Dict[str, Any]] = None,
+    calibration_temperature: Optional[float] = None,
+    calibration_note: Optional[str] = None,
     api_prefix: str = "/api/v1",
 ) -> PredictionResponse:
-    """Build either a verified `success` or rejected `uncertain`/`non_plant`/`poor_quality` PredictionResponse."""
+    """Build PredictionResponse for accepted, borderline, uncertain-with-candidates, or hard-rejected uploads."""
     uncertainty_schema = UncertaintyMetrics(
         entropy=float(uncertainty.get("entropy", 0.0)),
         margin=float(uncertainty.get("margin", 0.0)),
         max_probability=float(uncertainty.get("max_probability", 0.0)),
         is_uncertain=bool(uncertainty.get("is_uncertain", True)),
+        confidence_tier=uncertainty.get("confidence_tier"),
+        ood_detected=uncertainty.get("ood_detected"),
+        max_logit=uncertainty.get("max_logit"),
+        logit_gap_mean=uncertainty.get("logit_gap_mean"),
+        energy=uncertainty.get("energy"),
+        species_consistent=uncertainty.get("species_consistent"),
         rejection_reasons=list(uncertainty.get("rejection_reasons", [])),
     )
 
-    if (
-        status in ("uncertain", "non_plant", "poor_quality", "poor_image_quality", "leaf_verification_unavailable", "unsupported_plant")
-        or uncertainty_schema.is_uncertain
-        or prediction is None
-    ):
+    if status in HARD_REJECTION_STATUSES or prediction is None:
         effective_status = (
             status
-            if status in ("non_plant", "poor_quality", "poor_image_quality", "leaf_verification_unavailable", "unsupported_plant")
+            if status in HARD_REJECTION_STATUSES
             else "uncertain"
         )
         default_message = (
@@ -74,6 +88,8 @@ def build_prediction_response(
             model_name=model_name,
             checkpoint_id=checkpoint_id,
             inference_device=inference_device,
+            calibration_temperature=calibration_temperature,
+            calibration_note=calibration_note,
             created_at=created_at,
         )
 
@@ -105,12 +121,24 @@ def build_prediction_response(
             ),
         )
 
-    disease_schema = DiseaseInformation(**disease_info) if disease_info else None
+    disease_schema = None
+    if disease_info:
+        d_payload = dict(disease_info)
+        if uncertainty_schema.is_uncertain:
+            d_payload["advisory_only"] = True
+        disease_schema = DiseaseInformation(**d_payload)
+
+    if status == "uncertain" or uncertainty_schema.is_uncertain:
+        effective_status = "uncertain"
+    elif status in ("healthy", "disease_detected"):
+        effective_status = status
+    else:
+        effective_status = "success"
 
     return PredictionResponse(
         request_id=request_id,
-        status=status if status in ("healthy", "disease_detected") else "success",
-        message=None,
+        status=effective_status,
+        message=message,
         prediction=pred_schema,
         uncertainty=uncertainty_schema,
         explanation=exp_schema,
@@ -118,6 +146,8 @@ def build_prediction_response(
         model_name=model_name,
         checkpoint_id=checkpoint_id,
         inference_device=inference_device,
+        calibration_temperature=calibration_temperature,
+        calibration_note=calibration_note,
         created_at=created_at,
     )
 
@@ -136,11 +166,15 @@ def serialize_history_record(
         except Exception:
             top_preds = []
 
-    disease_schema = (
-        DiseaseInformation(**disease_info)
-        if (disease_info and record.status in ("success", "healthy", "disease_detected") and not record.is_uncertain)
-        else None
-    )
+    disease_schema = None
+    if disease_info and (
+        record.status in ("success", "healthy", "disease_detected")
+        or (record.status == "uncertain" and record.predicted_class)
+    ):
+        d_payload = dict(disease_info)
+        if record.is_uncertain or record.status == "uncertain":
+            d_payload["advisory_only"] = True
+        disease_schema = DiseaseInformation(**d_payload)
 
     return HistoryRecordResponse(
         request_id=record.request_id,

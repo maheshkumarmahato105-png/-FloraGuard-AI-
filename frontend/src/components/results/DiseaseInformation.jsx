@@ -1,12 +1,11 @@
-import { BookOpen, Info, ShieldCheck, Stethoscope, Wrench } from 'lucide-react';
+import { AlertTriangle, BookOpen, Info, ShieldCheck, Stethoscope, Wrench } from 'lucide-react';
 
 export function DiseaseInformation({ diseaseInfo, isUncertain = false }) {
-  // Never display disease or treatment guidance for uncertain or rejected predictions
-  if (isUncertain) {
-    return null;
-  }
-
+  // Never display fabricated guidance when no candidate info was returned on a rejected scan
   if (!diseaseInfo) {
+    if (isUncertain) {
+      return null;
+    }
     return (
       <section className="card" aria-label="Disease information">
         <div className="card-header">
@@ -30,6 +29,7 @@ export function DiseaseInformation({ diseaseInfo, isUncertain = false }) {
   }
 
   const isHealthy = Boolean(diseaseInfo.is_healthy);
+  const advisoryOnly = Boolean(isUncertain || diseaseInfo.advisory_only);
   const sections = [
     {
       key: 'symptoms',
@@ -45,7 +45,11 @@ export function DiseaseInformation({ diseaseInfo, isUncertain = false }) {
     },
     {
       key: 'treatment',
-      title: isHealthy ? 'Recommended Next Steps' : 'Treatment Guidance',
+      title: isHealthy
+        ? 'Recommended Next Steps'
+        : advisoryOnly
+          ? 'Treatment Advisory (Verify Symptoms First)'
+          : 'Treatment Guidance',
       icon: Wrench,
       items: diseaseInfo.treatment || [],
     },
@@ -53,11 +57,26 @@ export function DiseaseInformation({ diseaseInfo, isUncertain = false }) {
 
   return (
     <section className="card" aria-label="Disease information and treatment guidance">
+      {advisoryOnly ? (
+        <div className="alert alert-warning" role="note" style={{ marginBottom: 16 }}>
+          <AlertTriangle size={18} className="alert-icon" aria-hidden="true" />
+          <div className="alert-body">
+            <p className="alert-title">Advisory Reference Only — Unconfirmed Candidate</p>
+            <p className="alert-text">
+              Model confidence is uncertain for this photograph. Use the symptoms below to inspect
+              the physical leaf carefully, and do not apply treatments without confirming with a
+              certified agronomist or extension office.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="card-header">
         <div>
           <h2 className="card-title">
             <BookOpen size={17} aria-hidden="true" />
             {diseaseInfo.disease_name || 'Agronomic Reference'}
+            {advisoryOnly ? ' (Leading Candidate Advisory)' : ''}
           </h2>
           {diseaseInfo.affected_plant ? (
             <p className="card-subtitle">Host crop: {diseaseInfo.affected_plant}</p>

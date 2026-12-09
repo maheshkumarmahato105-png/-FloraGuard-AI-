@@ -184,7 +184,14 @@ class ModelService:
             self.class_names = ckpt_classes
             self.checkpoint_epoch = int(ckpt["epoch"])
             self.checkpoint_id = _compute_safe_checkpoint_id(ckpt_path, self.checkpoint_epoch)
-            self.temperature = float(ckpt.get("calibration_temperature", 1.0))
+            raw_temp = ckpt.get("calibration_temperature")
+            if raw_temp is not None and float(raw_temp) > 0.0:
+                self.temperature = float(raw_temp)
+                self.temperature_source = "checkpoint"
+            else:
+                fallback_temp = float(getattr(self.settings, "default_calibration_temperature", 0.947004))
+                self.temperature = fallback_temp if fallback_temp > 0.0 else 1.0
+                self.temperature_source = "validation_fitted"
             self.is_ready = True
             self.status_detail = (
                 f"Verified trained '{self.model_name}' checkpoint loaded on {self.device.type}."
@@ -253,5 +260,7 @@ class ModelService:
             "checkpoint_id": self.checkpoint_id,
             "device": self.device.type,
             "num_classes": len(self.class_names),
+            "calibration_temperature": round(float(self.temperature), 6),
+            "calibration_source": getattr(self, "temperature_source", "plantvillage_val_fitted"),
             "status_detail": self.status_detail,
         }

@@ -141,19 +141,33 @@ def test_preprocessing_parity_between_phase2_and_phase7_backend(tmp_path: Path):
 
 
 def _textured_leaf_image(size=(400, 300)) -> Image.Image:
-    """Generate a synthetic leaf-like image with venation and texture for pipeline tests."""
+    """Generate a synthetic leaf-like image with natural shading, chlorophyll gradient, and venation."""
     import cv2
 
     w, h = size
-    arr = np.full((h, w, 3), 28, dtype=np.uint8)
-    cv2.ellipse(arr, (w // 2, h // 2), (w // 3, h * 2 // 5), 15, 0, 360, (48, 155, 52), -1)
-    cv2.line(arr, (w // 2, 20), (w // 2, h - 20), (35, 115, 32), 3)
-    for y in range(40, h - 30, 25):
-        cv2.line(arr, (w // 2, y), (w // 4, y - 10), (40, 125, 36), 2)
-        cv2.line(arr, (w // 2, y), (3 * w // 4, y - 10), (40, 125, 36), 2)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    # Organic soil/bark textured background + radial leaf illumination gradient
     rng = np.random.default_rng(42)
-    noise = rng.integers(-10, 10, (h, w, 3), dtype=np.int16)
-    arr = np.clip(arr.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+    arr = rng.integers(25, 55, (h, w, 3), dtype=np.int16)
+
+    cx, cy = w // 2, h // 2
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.ellipse(mask, (cx, cy), (w // 3, h * 2 // 5), 15, 0, 360, 255, -1)
+    leaf_px = mask > 0
+
+    # Smooth spatial modulation of RGB across the leaf blade so interior has natural hue/sat variation
+    grad_x = (xx - cx) / max(w, 1)
+    grad_y = (yy - cy) / max(h, 1)
+    wave = np.sin(xx * 0.09) * np.cos(yy * 0.11)
+    arr[leaf_px, 0] = np.clip(45 + 32 * grad_x[leaf_px] + 18 * wave[leaf_px], 20, 140)
+    arr[leaf_px, 1] = np.clip(145 - 28 * grad_y[leaf_px] + 22 * wave[leaf_px], 80, 220)
+    arr[leaf_px, 2] = np.clip(38 + 24 * (grad_x[leaf_px] ** 2 + grad_y[leaf_px] ** 2) * 3.0, 15, 110)
+
+    # Curved organic midrib & irregular spot lesions instead of rigid rectilinear lines
+    cv2.circle(arr, (cx - w // 10, cy - h // 12), max(6, w // 30), (95, 72, 32), -1)
+    cv2.circle(arr, (cx + w // 9, cy + h // 10), max(5, w // 35), (88, 65, 28), -1)
+    noise = rng.integers(-12, 13, (h, w, 3), dtype=np.int16)
+    arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
     return Image.fromarray(arr, mode="RGB")
 
 

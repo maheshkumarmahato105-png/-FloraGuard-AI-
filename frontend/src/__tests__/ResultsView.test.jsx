@@ -339,4 +339,114 @@ describe('Results page — accepted vs uncertain predictions & XAI disclaimers (
       view.unmount();
     }
   });
+
+  it('renders top-3 leading possibilities, advisory disease info, and OOD/moderate states cleanly', () => {
+    const oodUncertainWithCandidates = {
+      request_id: 'req-ood-candidates-1',
+      status: 'uncertain',
+      message:
+        'Low reliability / out-of-domain signal or mixed species candidates detected. Treat the possibilities below strictly as unreliable hypotheses — NOT a confirmed diagnosis.',
+      prediction: {
+        class_name: 'strawberry__leaf_scorch',
+        display_name: 'Strawberry — Leaf Scorch',
+        plant_name: 'Strawberry',
+        disease_name: 'Leaf Scorch',
+        confidence: 0.7898,
+        is_healthy: false,
+        top_predictions: [
+          {
+            class_name: 'strawberry__leaf_scorch',
+            display_name: 'Strawberry — Leaf Scorch',
+            plant_name: 'Strawberry',
+            disease_name: 'Leaf Scorch',
+            is_healthy: false,
+            confidence: 0.7898,
+          },
+          {
+            class_name: 'grape__leaf_blight_isariopsis',
+            display_name: 'Grape — Leaf Blight',
+            plant_name: 'Grape',
+            disease_name: 'Leaf Blight',
+            is_healthy: false,
+            confidence: 0.121,
+          },
+          {
+            class_name: 'squash__powdery_mildew',
+            display_name: 'Squash — Powdery Mildew',
+            plant_name: 'Squash',
+            disease_name: 'Powdery Mildew',
+            is_healthy: false,
+            confidence: 0.032,
+          },
+        ],
+      },
+      uncertainty: {
+        entropy: 0.58,
+        margin: 0.668,
+        max_probability: 0.7898,
+        is_uncertain: true,
+        confidence_tier: 'ood_unreliable',
+        ood_detected: true,
+        max_logit: -0.17,
+        energy: 0.09,
+        species_consistent: false,
+        rejection_reasons: ['Peak feature activation below in-domain envelope.'],
+      },
+      explanation: null,
+      disease_information: {
+        disease_name: 'Leaf Scorch',
+        affected_plant: 'Strawberry',
+        is_healthy: false,
+        summary: 'Fungal foliage condition.',
+        symptoms: ['Purplish spots coalescing along margins.'],
+        prevention: ['Avoid overhead irrigation.'],
+        treatment: ['Verify symptoms before applying any management.'],
+        advisory_only: true,
+        disclaimer: 'Advisory only.',
+      },
+      model_name: 'agrivision_cnn',
+      checkpoint_id: 'ckpt-test',
+      inference_device: 'cuda',
+      created_at: '2026-12-08T10:15:00Z',
+    };
+
+    const view1 = renderResultsWithState('req-ood-candidates-1', {
+      predictionPayload: oodUncertainWithCandidates,
+    });
+    expect(screen.getByText(/Unreliable Possibilities — Do Not Treat as Confirmed Diagnosis/i)).toBeInTheDocument();
+    expect(screen.getByText(/Unreliable Candidate Possibilities \(Top 3\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Advisory Reference Only — Unconfirmed Candidate/i)).toBeInTheDocument();
+    expect(screen.getByText(/Treatment Advisory \(Verify Symptoms First\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Independently Tested Model Accuracy/i)).toBeInTheDocument();
+    view1.unmount();
+
+    const moderateScan = {
+      ...oodUncertainWithCandidates,
+      request_id: 'req-moderate-1',
+      status: 'disease_detected',
+      message: 'Moderate AI confidence: compare top-3 possibilities carefully.',
+      uncertainty: {
+        entropy: 0.85,
+        margin: 0.25,
+        max_probability: 0.72,
+        is_uncertain: false,
+        confidence_tier: 'moderate',
+        ood_detected: false,
+        max_logit: 4.5,
+        energy: -4.8,
+        species_consistent: true,
+        rejection_reasons: [],
+      },
+      disease_information: {
+        ...oodUncertainWithCandidates.disease_information,
+        advisory_only: false,
+      },
+    };
+    const view2 = renderResultsWithState('req-moderate-1', {
+      predictionPayload: moderateScan,
+    });
+    expect(screen.getAllByText(/Moderate Confidence/i).length).toBeGreaterThan(0);
+    expect(screen.getByText('Top 3 Predictions')).toBeInTheDocument();
+    view2.unmount();
+  });
 });

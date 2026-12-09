@@ -2,15 +2,27 @@ import { ListOrdered } from 'lucide-react';
 import { confidenceToPercent, formatClassLabel, formatConfidence } from '../../utils/formatters';
 import StatusIndicator from '../common/StatusIndicator';
 
-export function TopPredictions({ predictions = [], isUncertain = false }) {
-  if (isUncertain) {
-    return null;
-  }
-
-  const topThree = predictions.slice(0, 3);
+export function TopPredictions({
+  predictions = [],
+  isUncertain = false,
+  oodDetected = false,
+}) {
+  const topThree = Array.isArray(predictions) ? predictions.slice(0, 3) : [];
   if (topThree.length === 0) {
     return null;
   }
+
+  const heading = oodDetected
+    ? `Unreliable Candidate Possibilities (Top ${topThree.length})`
+    : isUncertain
+      ? `Leading Candidate Possibilities (Top ${topThree.length})`
+      : `Top ${topThree.length} Predictions`;
+
+  const subtitle = oodDetected
+    ? 'Out-of-domain or low feature activation signal. Treat these candidates strictly as unconfirmed possibilities — not a verified diagnosis.'
+    : isUncertain
+      ? 'AI confidence or separation is low. Compare all leading candidates against visual symptoms before acting.'
+      : 'Highest-ranked AI candidate scores (not probabilities of field correctness).';
 
   return (
     <section className="card" aria-label="Top model predictions">
@@ -18,9 +30,9 @@ export function TopPredictions({ predictions = [], isUncertain = false }) {
         <div>
           <h3 className="card-title">
             <ListOrdered size={17} aria-hidden="true" />
-            Top {topThree.length} Predictions
+            {heading}
           </h3>
-          <p className="card-subtitle">Highest-ranked classes returned by the backend model.</p>
+          <p className="card-subtitle">{subtitle}</p>
         </div>
       </div>
 

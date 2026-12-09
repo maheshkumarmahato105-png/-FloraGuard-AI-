@@ -33,11 +33,11 @@ class LeafValidationService:
 
     def __init__(
         self,
-        min_laplacian_variance: float = 35.0,
+        min_laplacian_variance: float = 22.0,
         min_mean_luminance: float = 18.0,
         max_mean_luminance: float = 242.0,
-        min_luminance_contrast: float = 14.0,
-        min_foliage_ratio: float = 0.12,
+        min_luminance_contrast: float = 11.0,
+        min_foliage_ratio: float = 0.08,
         min_excess_green: float = 1.5,
     ) -> None:
         self.min_lap_var = min_laplacian_variance
@@ -52,13 +52,27 @@ class LeafValidationService:
         arr = np.array(rgb_image.convert("RGB"))
         h, w, _ = arr.shape
 
+        # Scale-normalized working view (max side <= 384 px) prevents high-res 4K photos
+        # from being falsely flagged blurry due to pixel-level Laplacian scaling.
+        max_dim = max(h, w)
+        if max_dim > 384:
+            scale = 384.0 / max_dim
+            nw, nh = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
+            arr_norm = cv2.resize(arr, (nw, nh), interpolation=cv2.INTER_AREA)
+        else:
+            arr_norm = arr
+
         # -------------------------------------------------------------
         # 1. Photographic Quality Assessment
         # -------------------------------------------------------------
         gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
-        lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        gray_norm = cv2.cvtColor(arr_norm, cv2.COLOR_RGB2GRAY) if max_dim > 384 else gray
+        lap_raw = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        lap_norm = float(cv2.Laplacian(gray_norm, cv2.CV_64F).var())
+        lap_var = max(lap_raw, lap_norm) if max_dim > 384 else lap_raw
         mean_lum = float(np.mean(gray))
         std_lum = float(np.std(gray))
+        clipped_white_ratio = float(np.mean(gray >= 248))
 
         quality_reasons: List[str] = []
         if lap_var < self.min_lap_var:
@@ -99,68 +113,108 @@ class LeafValidationService:
             )
 
         # -------------------------------------------------------------
-        # 2. Botanical Foliage & Structural Morphology Assessment
+        # 2. Botanical Foliage, Texture & UI/Artifact Rejection
         # -------------------------------------------------------------
-        hsv = cv2.cvtColor(arr, cv2.COLOR_RGB2HSV)
+        hsv = cv2.cvtColor(arr_norm, cv2.COLOR_RGB2HSV)
         h_chan, s_chan, v_chan = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
 
         # Foliage spectrum: green/yellow leaves + necrotic brown lesions
         foliage_mask = (
-            ((h_chan >= 20) & (h_chan <= 95) & (s_chan >= 35) & (v_chan >= 30))
+            ((h_chan >= 18) & (h_chan <= 95) & (s_chan >= 30) & (v_chan >= 25))
             | (
-                (h_chan >= 10)
-                & (h_chan < 20)
-                & (s_chan >= 45)
-                & (v_chan >= 30)
-                & (v_chan <= 210)
+                (h_chan >= 8)
+                & (h_chan < 18)
+                & (s_chan >= 40)
+                & (v_chan >= 25)
+                & (v_chan <= 220)
             )
         )
         foliage_ratio = float(np.mean(foliage_mask))
 
-        # Morphological opening to filter disconnected random noise speckles
+        # Morphological opening filters disconnected random noise speckles
         open_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-        contiguous_foliage_mask = cv2.morphologyEx(
-            foliage_mask.astype(np.uint8), cv2.MORPH_OPEN, open_kernel
+        contiguous_foliage_mask = (
+            cv2.morphologyEx(foliage_mask.astype(np.uint8), cv2.MORPH_OPEN, open_kernel) > 0
         )
-        contiguous_foliage_ratio = float(np.mean(contiguous_foliage_mask > 0))
+        contiguous_foliage_ratio = float(np.mean(contiguous_foliage_mask))
 
-        # Excess Green Index (ExG = 2*G - R - B)
-        r = arr[:, :, 0].astype(np.float32)
-        g = arr[:, :, 1].astype(np.float32)
-        b = arr[:, :, 2].astype(np.float32)
+        # Excess Green Index (ExG = 2*G - R - B) globally and inside contiguous leaf region
+        r = arr_norm[:, :, 0].astype(np.float32)
+        g = arr_norm[:, :, 1].astype(np.float32)
+        b = arr_norm[:, :, 2].astype(np.float32)
         exg = 2.0 * g - r - b
         mean_exg = float(np.mean(exg))
-        saturated_ratio = float(np.mean(s_chan >= 35))
+        foliage_exg = float(np.mean(exg[contiguous_foliage_mask])) if np.any(contiguous_foliage_mask) else -99.0
+        saturated_ratio = float(np.mean(s_chan >= 30))
 
-        # Detect straight architectural / geometric lines (buildings, screens, furniture)
-        edges = cv2.Canny(gray, 50, 150)
+        # Eroded foliage interior texture distinguishes real leaves from flat green UI diagrams / JPEG charts
+        erode_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        eroded_mask = cv2.erode(contiguous_foliage_mask.astype(np.uint8), erode_kernel) > 0
+        tex_mask = eroded_mask if np.sum(eroded_mask) >= 50 else contiguous_foliage_mask
+        if np.any(tex_mask):
+            fol_gray_std = float(np.std(gray_norm[tex_mask]))
+            fol_sat_std = float(np.std(s_chan[tex_mask]))
+            fol_flat_interior = float(
+                np.mean(np.abs(cv2.Laplacian(gray_norm, cv2.CV_32F))[tex_mask] <= 3.0)
+            )
+        else:
+            fol_gray_std = 0.0
+            fol_sat_std = 0.0
+            fol_flat_interior = 1.0
+
+        diff_h = np.abs(
+            arr_norm[:, 1:, :].astype(np.int16) - arr_norm[:, :-1, :].astype(np.int16)
+        ).sum(axis=2)
+        flat_horiz_ratio = float(np.mean(diff_h <= 2))
+
+        nh_n, nw_n, _ = arr_norm.shape
+        edges = cv2.Canny(gray_norm, 50, 150)
         lines = cv2.HoughLinesP(
-            edges, 1, np.pi / 180, threshold=80, minLineLength=min(h, w) // 4, maxLineGap=10
+            edges, 1, np.pi / 180, threshold=60, minLineLength=min(nh_n, nw_n) // 4, maxLineGap=6
         )
         num_long_lines = len(lines) if lines is not None else 0
+        axis_aligned_lines = 0
+        if lines is not None:
+            for ln in np.asarray(lines).reshape(-1, 4):
+                if abs(int(ln[2]) - int(ln[0])) <= 2 or abs(int(ln[3]) - int(ln[1])) <= 2:
+                    axis_aligned_lines += 1
 
         foliage_metrics = {
             "foliage_pixel_ratio": round(foliage_ratio, 4),
             "contiguous_foliage_ratio": round(contiguous_foliage_ratio, 4),
             "mean_excess_green": round(mean_exg, 2),
+            "foliage_excess_green": round(foliage_exg, 2),
             "saturated_pixel_ratio": round(saturated_ratio, 4),
             "geometric_line_count": num_long_lines,
+            "axis_aligned_line_count": axis_aligned_lines,
+            "foliage_saturation_std": round(fol_sat_std, 2),
         }
 
         non_plant_reasons: List[str] = []
-        # Check 1: Insufficient foliage/chlorophyll pigment or fragmented noise speckles
-        if (
-            (foliage_ratio < self.min_foliage_ratio and mean_exg < self.min_excess_green)
-            or contiguous_foliage_ratio < 0.05
+        # Check 1: Insufficient contiguous botanical foliage
+        if contiguous_foliage_ratio < 0.05 or (
+            foliage_ratio < self.min_foliage_ratio
+            and foliage_exg < 5.0
+            and mean_exg < self.min_excess_green
         ):
             non_plant_reasons.append(
                 f"Foliage coverage ({foliage_ratio * 100:.1f}%) or contiguous foliar structure ({contiguous_foliage_ratio * 100:.1f}%) is below botanical thresholds (minimum: {self.min_foliage_ratio * 100:.1f}%)."
             )
 
-        # Check 2: High concentration of rectilinear man-made lines and low foliage
-        if num_long_lines >= 30 and foliage_ratio < 0.20:
+        # Check 2: Flat UI fills, screenshots, charts, and rectilinear architectural graphics
+        is_flat_ui = (fol_sat_std < 5.0 and fol_gray_std < 4.0) or (
+            flat_horiz_ratio >= 0.55 and (fol_sat_std < 8.5 or fol_gray_std < 6.0)
+        )
+        is_rectilinear_ui = (
+            axis_aligned_lines >= 10
+            and (fol_sat_std < 12.0 or flat_horiz_ratio >= 0.35 or fol_flat_interior >= 0.80)
+        ) or (
+            num_long_lines >= 20
+            and ((fol_sat_std < 12.0 and fol_gray_std < 16.0) or foliage_ratio < 0.12)
+        )
+        if is_flat_ui or is_rectilinear_ui:
             non_plant_reasons.append(
-                f"Image contains prominent rectilinear architectural or screen edges ({num_long_lines} lines) and lacks dominant plant foliage."
+                f"Image exhibits flat digital UI fills or rectilinear edges ({axis_aligned_lines} axis-aligned / {num_long_lines} total lines) lacking natural botanical texture."
             )
 
         if non_plant_reasons:
@@ -170,26 +224,40 @@ class LeafValidationService:
                 message=(
                     "The uploaded image does not appear to contain a recognizable plant leaf. "
                     "FloraGuard AI requires a clear photograph of a plant leaf to perform disease diagnosis. "
-                    "Non-plant objects (such as buildings, vehicles, screenshots, or furniture) cannot be analyzed."
+                    "Non-plant objects (such as buildings, vehicles, screenshots, or charts) cannot be analyzed."
                 ),
                 rejection_reasons=non_plant_reasons,
                 quality_metrics=quality_metrics,
                 foliage_metrics=foliage_metrics,
             )
 
-        # Check 3: Ambiguous or borderline plant tissue lacking validated leaf detector verification
-        if 0.10 <= foliage_ratio < 0.22 and mean_exg < 4.0:
+        # Check 3: Severely washed-out overexposed foliage lacking tonal detail
+        if mean_lum > 222.0 and clipped_white_ratio > 0.25 and fol_sat_std < 10.0:
+            return LeafValidationResult(
+                is_valid_leaf=False,
+                status="poor_image_quality",
+                message=(
+                    "The uploaded leaf photograph is overly washed out by bright highlights, obscuring disease lesions. "
+                    "Please retake the photo in even shade."
+                ),
+                rejection_reasons=[
+                    f"Severe highlight washout (mean luminance {mean_lum:.1f}, {clipped_white_ratio * 100:.1f}% clipped white pixels)."
+                ],
+                quality_metrics=quality_metrics,
+                foliage_metrics=foliage_metrics,
+            )
+
+        # Check 4: Ambiguous low-coverage scene lacking genuine foliar chlorophyll signal
+        if contiguous_foliage_ratio < 0.11 and foliage_exg < 8.0:
             return LeafValidationResult(
                 is_valid_leaf=False,
                 status="leaf_verification_unavailable",
                 message=(
                     "Leaf verification could not establish that the input is a suitable plant leaf. "
-                    "FloraGuard AI requires a clear photograph of a plant leaf with visible blade and margin. "
-                    "A dedicated leaf detection model is required to verify ambiguous samples."
+                    "FloraGuard AI requires a clear photograph of a plant leaf with visible blade and margin."
                 ),
                 rejection_reasons=[
-                    f"Foliage coverage ({foliage_ratio * 100:.1f}%) and vegetative structure are ambiguous. "
-                    "No local deep-learning leaf detector is available to verify leaf segmentation."
+                    f"Contiguous foliage coverage ({contiguous_foliage_ratio * 100:.1f}%) and botanical green signal are too ambiguous."
                 ],
                 quality_metrics=quality_metrics,
                 foliage_metrics=foliage_metrics,

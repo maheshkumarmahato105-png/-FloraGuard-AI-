@@ -13,8 +13,7 @@ import { getHistoryRecord } from '../services/historyService';
 import { readPredictionCache } from '../services/predictionService';
 import { formatClassLabel } from '../utils/formatters';
 
-const REJECTED_STATUSES = new Set([
-  'uncertain',
+const HARD_REJECTED_STATUSES = new Set([
   'non_plant',
   'poor_image_quality',
   'poor_quality',
@@ -29,37 +28,36 @@ const REJECTED_STATUSES = new Set([
 function normalizeHistoryRecord(record) {
   if (!record) return null;
   const rawStatus = record.status || 'uncertain';
-  const isRejected = REJECTED_STATUSES.has(rawStatus) || Boolean(record.is_uncertain);
+  const isUncertain = rawStatus === 'uncertain' || Boolean(record.is_uncertain);
   const topPreds = Array.isArray(record.top_predictions) ? record.top_predictions : [];
   const top1 = topPreds[0];
+  const hasCandidatePrediction =
+    !HARD_REJECTED_STATUSES.has(rawStatus) && Boolean(record.predicted_class || top1);
 
   return {
     request_id: record.request_id,
-    status: isRejected
-      ? REJECTED_STATUSES.has(rawStatus)
-        ? rawStatus
-        : 'uncertain'
-      : rawStatus,
-    message: isRejected
+    status: isUncertain && !HARD_REJECTED_STATUSES.has(rawStatus) ? 'uncertain' : rawStatus,
+    message: isUncertain
       ? record.rejection_reason ||
-        'This prediction did not meet reliability thresholds and was safely rejected.'
+        'This prediction did not meet full reliability thresholds; review candidates cautiously.'
       : null,
-    prediction: isRejected
-      ? null
-      : {
-          class_name: record.predicted_class,
-          display_name: top1?.display_name || formatClassLabel(record.predicted_class),
+    prediction: hasCandidatePrediction
+      ? {
+          class_name: record.predicted_class || top1?.class_name,
+          display_name: top1?.display_name || formatClassLabel(record.predicted_class || top1?.class_name),
           plant_name: top1?.plant_name || null,
           disease_name: top1?.disease_name || null,
-          confidence: record.confidence,
+          confidence: record.confidence ?? top1?.confidence ?? null,
           top_predictions: topPreds,
-          is_healthy: Boolean(record.is_healthy),
-        },
+          is_healthy: Boolean(record.is_healthy ?? top1?.is_healthy),
+        }
+      : null,
     uncertainty: {
       entropy: record.entropy,
       margin: record.margin,
       max_probability: record.confidence ?? top1?.confidence ?? null,
-      is_uncertain: isRejected,
+      is_uncertain: isUncertain,
+      confidence_tier: isUncertain ? 'low' : 'high',
       rejection_reasons: record.rejection_reason ? [record.rejection_reason] : [],
     },
     explanation: {
@@ -71,7 +69,7 @@ function normalizeHistoryRecord(record) {
       note:
         'Grad-CAM highlights approximate AI attention regions and is NOT a verified pixel-level disease segmentation mask.',
     },
-    disease_information: isRejected ? null : record.disease_information || null,
+    disease_information: hasCandidatePrediction ? record.disease_information || null : null,
     model_name: record.model_name,
     checkpoint_id: record.checkpoint_id,
     inference_device: null,
@@ -171,8 +169,11 @@ export function Results() {
 
   if (!result) return null;
 
-  const isRejected = Boolean(
-    REJECTED_STATUSES.has(result.status) || result.uncertainty?.is_uncertain || !result.prediction
+  const isUncertain = Boolean(
+    result.status === 'uncertain' || result.uncertainty?.is_uncertain
+  );
+  const isHardRejected = Boolean(
+    HARD_REJECTED_STATUSES.has(result.status) || !result.prediction
   );
 
   return (
@@ -189,7 +190,7 @@ export function Results() {
           </button>
           <Link to="/detection" className="btn btn-primary btn-sm">
             <ScanSearch size={15} aria-hidden="true" />
-            Analyze Another Image
+            Try Another Image
           </Link>
         </div>
       }
@@ -208,23 +209,25 @@ export function Results() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <PredictionCard result={result} />
 
-          {!isRejected ? (
+          {!isHardRejected ? (
             <>
               <ConfidenceDisplay
                 confidence={result.prediction?.confidence}
                 uncertainty={result.uncertainty}
-                isUncertain={false}
+                isUncertain={isUncertain}
+                predictedClass={result.prediction?.class_name}
               />
               <TopPredictions
                 predictions={result.prediction?.top_predictions || []}
-                isUncertain={false}
+                isUncertain={isUncertain}
+                oodDetected={Boolean(result.uncertainty?.ood_detected)}
               />
             </>
           ) : null}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {isRejected ? (
+          {isHardRejected ? (
             originalImageUrl ? (
               <section className="card" aria-label="Submitted image preview">
                 <div className="card-header">
@@ -254,17 +257,22 @@ export function Results() {
         </div>
       </div>
 
-      {!isRejected ? (
+      {!isHardRejected ? (
         <div style={{ marginBottom: 24 }}>
-          <DiseaseInformation diseaseInfo={result.disease_information} isUncertain={false} />
+          <DiseaseInformation
+            diseaseInfo={result.disease_information}
+            isUncertain={isUncertain}
+          />
         </div>
       ) : null}
 
       <div className="xai-caption" style={{ marginTop: 8 }}>
-        <strong>Scientific &amp; Agronomic Disclaimer:</strong> FloraGuard AI provides AI-assisted
-        plant disease screening for educational and decision-support use only. Model confidence is
-        not a disease severity percentage and does not replace certified laboratory pathology or
-        local agricultural extension consultation.
+        <strong>Important Limitations &amp; Disclaimer:</strong> FloraGuard AI provides AI-assisted
+        plant disease screening for educational and decision-support use only. Model AI confidence is
+        NOT a guarantee of correctness or a disease severity percentage (tested PlantVillage lab
+        accuracy: 97.14% Top-1 / 99.64% Top-3; unseen PlantDoc field test N = 236: 29.66% Top-1 /
+        63.14% Top-3). Consult certified pathology or local agricultural extension specialists before
+        applying chemical treatments.
       </div>
     </PageContainer>
   );

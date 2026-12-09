@@ -80,7 +80,7 @@ artifacts/*
 *.pkl
 *.joblib
 
-# Trained AgriVision-CNN production weights
+# Trained AgriVision-CNN production weights (Track A preserved + Track B field-adapted)
 !ml/experiments/checkpoints/exp_a_agrivision_cnn/best_model.pth
 
 # TensorBoard & experiment logs
@@ -93,6 +93,8 @@ ml/experiments/checkpoints/*
 !ml/experiments/checkpoints/.gitkeep
 !ml/experiments/checkpoints/exp_a_agrivision_cnn/
 !ml/experiments/checkpoints/exp_a_agrivision_cnn/best_model.pth
+!ml/experiments/checkpoints/exp_b_field_adapted/
+!ml/experiments/checkpoints/exp_b_field_adapted/best_model.pth
 ml/experiments/results/*
 !ml/experiments/results/.gitkeep
 ml/experiments/evaluation/metrics/*

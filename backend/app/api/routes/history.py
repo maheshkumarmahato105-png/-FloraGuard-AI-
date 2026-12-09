@@ -72,7 +72,10 @@ def get_prediction_history_item(
     record = history_service.get_record(db=db, request_id=request_id)
 
     disease_info = None
-    if record.status in ("success", "healthy", "disease_detected") and not record.is_uncertain and record.predicted_class:
+    if (
+        record.status in ("success", "healthy", "disease_detected")
+        or (record.status == "uncertain" and record.predicted_class)
+    ) and record.predicted_class:
         model_service = request.app.state.model_service
         disease_info_service = request.app.state.disease_info_service
         meta = model_service.get_class_metadata(record.predicted_class)
@@ -82,6 +85,14 @@ def get_prediction_history_item(
             disease_name=meta["disease_name"],
             is_healthy=bool(record.is_healthy) if record.is_healthy is not None else meta["is_healthy"],
         )
+        if disease_info is not None and (record.is_uncertain or record.status == "uncertain"):
+            disease_info = dict(disease_info)
+            disease_info["advisory_only"] = True
+            disease_info["disclaimer"] = (
+                "Advisory only (uncertain prediction) — NOT a confirmed diagnosis. "
+                "Verify physical symptoms carefully and consult an agronomist before any treatment. "
+                + str(disease_info.get("disclaimer", ""))
+            )
 
     return serialize_history_record(
         record,

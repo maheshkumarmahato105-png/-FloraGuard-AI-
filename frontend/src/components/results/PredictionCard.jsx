@@ -68,24 +68,27 @@ function getRejectionCopy(status) {
   }
 }
 
+const HARD_REJECT_STATUSES = new Set([
+  'non_plant',
+  'poor_image_quality',
+  'poor_quality',
+  'leaf_verification_unavailable',
+  'unsupported_plant',
+]);
+
 export function PredictionCard({ result }) {
   if (!result) return null;
 
   const status = result.status;
-  const isRejected = Boolean(
-    status === 'uncertain' ||
-    status === 'non_plant' ||
-    status === 'poor_image_quality' ||
-    status === 'poor_quality' ||
-    status === 'leaf_verification_unavailable' ||
-    status === 'unsupported_plant' ||
-    result.uncertainty?.is_uncertain
-  );
+  const pred = result.prediction || null;
+  const uncertainty = result.uncertainty || {};
+  const isUncertain = Boolean(status === 'uncertain' || uncertainty.is_uncertain);
+  const isHardRejected = Boolean(HARD_REJECT_STATUSES.has(status) || (!pred && isUncertain));
 
-  if (isRejected) {
+  if (isHardRejected) {
     const copy = getRejectionCopy(status);
-    const reasons = result.uncertainty?.rejection_reasons?.length
-      ? result.uncertainty.rejection_reasons
+    const reasons = uncertainty.rejection_reasons?.length
+      ? uncertainty.rejection_reasons
       : result.rejection_reason
         ? [result.rejection_reason]
         : [];
@@ -172,41 +175,71 @@ export function PredictionCard({ result }) {
         <div style={{ marginTop: 18, display: 'flex', flexWrap: 'wrap', gap: 10 }} className="no-print">
           <Link to="/detection" className="btn btn-primary">
             <Camera size={16} aria-hidden="true" />
-            Analyze Another Leaf
+            Try Another Image
           </Link>
         </div>
       </section>
     );
   }
 
-  const pred = result.prediction || {};
   const isHealthy = Boolean(pred.is_healthy || status === 'healthy');
   const displayTitle =
     pred.display_name || formatClassLabel(pred.class_name || result.predicted_class);
   const plantName = pred.plant_name || (displayTitle.includes('—') ? displayTitle.split('—')[0].trim() : null);
   const diseaseName = pred.disease_name || (displayTitle.includes('—') ? displayTitle.split('—')[1].trim() : null);
 
+  const tier = uncertainty.confidence_tier || (isUncertain ? 'low' : 'high');
+  const isOodOrMismatch = Boolean(
+    tier === 'ood_unreliable' || uncertainty.ood_detected || (isUncertain && uncertainty.species_consistent === false)
+  );
+  const isModerate = !isUncertain && tier === 'moderate';
+
+  let badgeLabel = isHealthy ? 'Healthy Plant' : 'Disease Detected';
+  let badgeTone = isHealthy ? 'healthy' : 'danger';
+  let cardVariant = isHealthy ? 'healthy' : 'diseased';
+
+  if (isOodOrMismatch) {
+    badgeLabel = 'Unreliable Possibility (OOD / Uncertain)';
+    badgeTone = 'warning';
+    cardVariant = 'uncertain';
+  } else if (isUncertain) {
+    badgeLabel = 'Low Confidence (Uncertain)';
+    badgeTone = 'warning';
+    cardVariant = 'uncertain';
+  } else if (isModerate) {
+    badgeLabel = isHealthy ? 'Healthy (Moderate Confidence)' : 'Moderate Confidence';
+    badgeTone = 'warning';
+    cardVariant = 'uncertain';
+  }
+
+  const reasons = uncertainty.rejection_reasons?.length ? uncertainty.rejection_reasons : [];
+
   return (
     <section
-      className={`card prediction-hero-card ${isHealthy ? 'healthy' : 'diseased'}`}
+      className={`card prediction-hero-card ${cardVariant}`}
       aria-label="Prediction summary"
     >
       <div className="card-header" style={{ alignItems: 'flex-start' }}>
         <div>
           <div style={{ marginBottom: 8 }}>
-            <StatusIndicator
-              label={isHealthy ? 'Healthy Plant' : 'Disease Detected'}
-              tone={isHealthy ? 'healthy' : 'danger'}
-            />
+            <StatusIndicator label={badgeLabel} tone={badgeTone} />
           </div>
           <h1 className="page-title" style={{ fontSize: 'clamp(1.35rem, 2.3vw, 1.75rem)', marginBottom: 4 }}>
             {displayTitle}
           </h1>
           {(plantName || diseaseName) ? (
             <p className="card-subtitle">
-              {plantName ? `Plant species: ${plantName}` : ''}
+              {plantName
+                ? uncertainty.species_consistent === false
+                  ? `Leading species guess (unconfirmed): ${plantName}`
+                  : `Plant species: ${plantName}`
+                : ''}
               {plantName && diseaseName ? ' · ' : ''}
-              {diseaseName ? `Condition: ${diseaseName}` : ''}
+              {diseaseName
+                ? isUncertain
+                  ? `Leading condition hypothesis: ${diseaseName}`
+                  : `Condition: ${diseaseName}`
+                : ''}
             </p>
           ) : null}
         </div>
@@ -216,26 +249,95 @@ export function PredictionCard({ result }) {
           style={{
             width: 44,
             height: 44,
-            background: isHealthy ? 'var(--status-healthy-bg)' : 'var(--status-danger-bg)',
-            border: `1px solid ${isHealthy ? 'var(--status-healthy-border)' : 'var(--status-danger-border)'}`,
-            color: isHealthy ? 'var(--status-healthy)' : 'var(--status-danger)',
+            background:
+              isUncertain || isModerate
+                ? 'var(--status-warning-bg)'
+                : isHealthy
+                  ? 'var(--status-healthy-bg)'
+                  : 'var(--status-danger-bg)',
+            border: `1px solid ${
+              isUncertain || isModerate
+                ? 'var(--status-warning-border)'
+                : isHealthy
+                  ? 'var(--status-healthy-border)'
+                  : 'var(--status-danger-border)'
+            }`,
+            color:
+              isUncertain || isModerate
+                ? 'var(--status-warning)'
+                : isHealthy
+                  ? 'var(--status-healthy)'
+                  : 'var(--status-danger)',
           }}
           aria-hidden="true"
         >
-          {isHealthy ? <CheckCircle2 size={22} /> : <ShieldAlert size={22} />}
+          {isUncertain || isModerate ? (
+            <AlertTriangle size={22} />
+          ) : isHealthy ? (
+            <CheckCircle2 size={22} />
+          ) : (
+            <ShieldAlert size={22} />
+          )}
         </span>
       </div>
 
+      {isUncertain ? (
+        <div className="alert alert-warning" role="alert" style={{ marginTop: 12 }}>
+          <AlertTriangle size={18} className="alert-icon" aria-hidden="true" />
+          <div className="alert-body">
+            <p className="alert-title">
+              {isOodOrMismatch
+                ? 'Unreliable Possibilities — Do Not Treat as Confirmed Diagnosis'
+                : 'Low-Confidence Candidates — Verify Visual Symptoms'}
+            </p>
+            <p className="alert-text">
+              {result.message ||
+                'The AI model had low certainty on this image. Inspect the top 3 candidates and verify symptoms before acting.'}
+            </p>
+            {reasons.length > 0 ? (
+              <ul className="guidance-list" style={{ marginTop: 6 }}>
+                {reasons.map((reason, idx) => (
+                  <li key={idx}>{reason}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      ) : isModerate ? (
+        <div className="alert alert-warning" role="note" style={{ marginTop: 12 }}>
+          <AlertTriangle size={18} className="alert-icon" aria-hidden="true" />
+          <div className="alert-body">
+            <p className="alert-title">Moderate Confidence</p>
+            <p className="alert-text">
+              {result.message ||
+                'Passed reliability checks with moderate confidence. Compare the top 3 predictions and physical symptoms carefully.'}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <dl className="kv-list" style={{ marginTop: 14 }}>
         <div className="kv-row">
-          <dt className="kv-label">Calibrated Confidence</dt>
+          <dt className="kv-label">AI Confidence Score (Not Accuracy)</dt>
           <dd className="kv-value tabular" style={{ color: 'var(--accent-primary)', fontSize: '1.05rem' }}>
             {formatConfidence(pred.confidence)}
           </dd>
         </div>
         <div className="kv-row">
-          <dt className="kv-label">Status</dt>
-          <dd className="kv-value">{isHealthy ? 'Healthy Foliage' : 'Possible Disease Identified'}</dd>
+          <dt className="kv-label">Screening Status</dt>
+          <dd className="kv-value">
+            {isOodOrMismatch
+              ? 'Unreliable Possibility (Out-of-Domain / Species Uncertain)'
+              : isUncertain
+                ? 'Uncertain Leading Candidate'
+                : isHealthy
+                  ? isModerate
+                    ? 'Likely Healthy Foliage (Moderate Confidence)'
+                    : 'Healthy Foliage'
+                  : isModerate
+                    ? 'Possible Disease (Moderate Confidence)'
+                    : 'Possible Disease Identified'}
+          </dd>
         </div>
         <div className="kv-row">
           <dt className="kv-label">Analyzed At</dt>
@@ -265,6 +367,13 @@ export function PredictionCard({ result }) {
           </div>
         ) : null}
       </dl>
+
+      <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 10 }} className="no-print">
+        <Link to="/detection" className="btn btn-secondary btn-sm">
+          <Camera size={15} aria-hidden="true" />
+          Try Another Image
+        </Link>
+      </div>
     </section>
   );
 }

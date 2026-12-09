@@ -40,7 +40,7 @@ const PIPELINE_STAGES = [
     summary:
       'Validated leaf photos are aspect-ratio-letterboxed to 224 × 224 px RGB, ImageNet-normalized, and scored across 38 classes.',
     details: [
-      'Logits are calibrated using validation-fitted temperature scaling (T = 1.5622).',
+      'Logits are calibrated using Track B validation temperature scaling (T = 0.9470).',
       'Optional Grad-CAM maps highlight approximate model attention regions.',
     ],
   },
@@ -49,10 +49,10 @@ const PIPELINE_STAGES = [
     title: 'Uncertainty Gate & Structured Guidance',
     icon: ShieldAlert,
     summary:
-      'If top confidence, predictive entropy, top-2 margin, or peak activation fail thresholds, the system withholds diagnosis.',
+      'Confidence tiers, entropy, top-2 margin, and shift-invariant OOD logit-gap checks separate strong hits from uncertain possibilities.',
     details: [
-      'Accepted predictions show species, condition, confidence, symptoms, prevention, and recommended next steps.',
-      'Uncertain or rejected photos never display fabricated diagnoses or treatment advice.',
+      'Accepted predictions show species, condition, confidence, Top-3 candidates, symptoms, and prevention guidance.',
+      'Low-confidence or OOD leaf scans label Top-3 candidates strictly as unconfirmed hypotheses with advisory cautions; non-plant uploads are rejected.',
     ],
   },
 ];

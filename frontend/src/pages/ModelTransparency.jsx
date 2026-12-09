@@ -23,11 +23,12 @@ export function ModelTransparency({ healthState }) {
         <div className="alert-body">
           <p className="alert-title">Laboratory Accuracy Does Not Guarantee Real-World Field Performance</p>
           <p className="alert-text">
-            AgriVision-CNN achieved <strong>{specs.metrics.inDomainTest.accuracy}</strong> on held-out
-            PlantVillage laboratory test images, but dropped to{' '}
-            <strong>{specs.metrics.externalFieldPlantDoc.accuracy}</strong> on uncontrolled external
-            PlantDoc field photographs. Use results strictly as screening decision support alongside
-            qualified agronomic evaluation.
+            AgriVision-CNN (Track B field-adapted) achieved <strong>{specs.metrics.inDomainTest.accuracy}</strong>{' '}
+            Top-1 (<strong>{specs.metrics.inDomainTest.top3Accuracy}</strong> Top-3) on held-out PlantVillage
+            laboratory test images, and <strong>{specs.metrics.externalFieldPlantDoc.rawTestAccuracy}</strong> Top-1
+            (<strong>{specs.metrics.externalFieldPlantDoc.rawTestTop3Accuracy}</strong> Top-3) on uncontrolled
+            held-out PlantDoc field photographs (N = {specs.metrics.externalFieldPlantDoc.rawTestCount}). Use
+            results strictly as screening decision support alongside qualified agronomic evaluation.
           </p>
         </div>
       </div>
@@ -152,15 +153,15 @@ export function ModelTransparency({ healthState }) {
               </dd>
             </div>
             <div className="kv-row">
-              <dt className="kv-label">Validation-Fitted Temperature / Test ECE</dt>
+              <dt className="kv-label">Validation-Fitted Temperature / Test ECE (Lab vs. Field)</dt>
               <dd className="kv-value tabular">
-                T = {specs.metrics.inDomainTest.calibrationTemp} · ECE = {specs.metrics.inDomainTest.eceAfterCalibration}
+                T = {specs.metrics.inDomainTest.calibrationTemp} · PV ECE = {specs.metrics.inDomainTest.eceAfterCalibration} · PlantDoc ECE = {specs.metrics.externalFieldPlantDoc.rawTestEceAtT}
               </dd>
             </div>
             <div className="kv-row">
-              <dt className="kv-label">PlantDoc External Field Accuracy / Macro-F1</dt>
+              <dt className="kv-label">PlantDoc Held-Out Field Test (N = {specs.metrics.externalFieldPlantDoc.rawTestCount})</dt>
               <dd className="kv-value tabular" style={{ color: 'var(--status-warning)' }}>
-                {specs.metrics.externalFieldPlantDoc.accuracy} / {specs.metrics.externalFieldPlantDoc.macroF1}
+                {specs.metrics.externalFieldPlantDoc.rawTestAccuracy} Top-1 · {specs.metrics.externalFieldPlantDoc.rawTestTop3Accuracy} Top-3 / Macro-F1 {specs.metrics.externalFieldPlantDoc.macroF1}
               </dd>
             </div>
             <div className="kv-row">
@@ -179,13 +180,17 @@ export function ModelTransparency({ healthState }) {
                 <ShieldCheck size={18} aria-hidden="true" />
                 Confidence Handling &amp; Rejection Policy
               </h2>
-              <p className="card-subtitle">Active safety gates preventing overconfident or out-of-distribution errors.</p>
+              <p className="card-subtitle">Active safety gates distinguishing High, Moderate, Low, and OOD possibilities.</p>
             </div>
           </div>
 
           <dl className="kv-list">
             <div className="kv-row">
-              <dt className="kv-label">Minimum Top-1 Confidence</dt>
+              <dt className="kv-label">High-Confidence Tier</dt>
+              <dd className="kv-value tabular">{specs.uncertaintyThresholds.highConfidence}</dd>
+            </div>
+            <div className="kv-row">
+              <dt className="kv-label">Moderate-Confidence Floor</dt>
               <dd className="kv-value tabular">{specs.uncertaintyThresholds.minConfidence}</dd>
             </div>
             <div className="kv-row">
@@ -197,9 +202,9 @@ export function ModelTransparency({ healthState }) {
               <dd className="kv-value tabular">{specs.uncertaintyThresholds.minTop2Margin}</dd>
             </div>
             <div className="kv-row">
-              <dt className="kv-label">Peak Logit &amp; Energy Gate</dt>
+              <dt className="kv-label">Shift-Invariant OOD Gate</dt>
               <dd className="kv-value tabular">
-                Logit ≥ {specs.uncertaintyThresholds.minPeakLogit} · Energy ≤ {specs.uncertaintyThresholds.maxEnergy}
+                Gap ≥ {specs.uncertaintyThresholds.minLogitGapMean} · Mixed-Species Floor {specs.uncertaintyThresholds.speciesMismatchMaxProb}
               </dd>
             </div>
           </dl>

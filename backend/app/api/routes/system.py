@@ -29,6 +29,11 @@ def get_system_info(request: Request) -> SystemInfoResponse:
         device_type=status["device"],
         checkpoint_available=status["model_ready"],
         checkpoint_id=status["checkpoint_id"],
+        calibration_temperature=status.get("calibration_temperature"),
+        calibration_note=(
+            "Temperature scaling stored in Track B checkpoint (T=0.9470; PlantVillage test ECE=0.0270, "
+            "PlantDoc external field test N=236 ECE=0.1303)."
+        ),
         supported_image_formats=sorted(settings.supported_formats),
         max_upload_size_bytes=settings.max_upload_size_bytes,
         explanation_available=status["model_ready"],

@@ -32,6 +32,12 @@ class UncertaintyMetrics(BaseModel):
     margin: float = Field(..., ge=0.0, le=1.0)
     max_probability: float = Field(..., ge=0.0, le=1.0)
     is_uncertain: bool
+    confidence_tier: Optional[Literal["high", "moderate", "low", "ood_unreliable"]] = None
+    ood_detected: Optional[bool] = None
+    max_logit: Optional[float] = None
+    logit_gap_mean: Optional[float] = None
+    energy: Optional[float] = None
+    species_consistent: Optional[bool] = None
     rejection_reasons: List[str] = Field(default_factory=list)
 
 
@@ -55,6 +61,7 @@ class DiseaseInformation(BaseModel):
     symptoms: List[str] = Field(default_factory=list)
     prevention: List[str] = Field(default_factory=list)
     treatment: List[str] = Field(default_factory=list)
+    advisory_only: bool = False
     disclaimer: str = (
         "General educational information only — not a substitute for professional "
         "agricultural diagnosis or local extension guidance."
@@ -83,4 +90,6 @@ class PredictionResponse(BaseModel):
     model_name: str
     checkpoint_id: str
     inference_device: str
+    calibration_temperature: Optional[float] = None
+    calibration_note: Optional[str] = None
     created_at: datetime

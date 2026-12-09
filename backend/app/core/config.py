@@ -66,7 +66,7 @@ class Settings:
         default_factory=lambda: _resolve_project_path(
             os.getenv(
                 "MODEL_CHECKPOINT_PATH",
-                "ml/experiments/checkpoints/exp_a_agrivision_cnn/best_model.pth",
+                "ml/experiments/checkpoints/exp_b_field_adapted/best_model.pth",
             )
         )
     )
@@ -86,18 +86,39 @@ class Settings:
         )
     )
 
-    # Inference & Uncertainty policy
+    # Inference, Calibration & Uncertainty policy (Track B validated on PV val/test & PlantDoc test)
     inference_device: str = field(
         default_factory=lambda: os.getenv("INFERENCE_DEVICE", "auto").strip().lower()
     )
+    default_calibration_temperature: float = field(
+        default_factory=lambda: float(os.getenv("CALIBRATION_TEMPERATURE", "0.947004"))
+    )
+    high_confidence_threshold: float = field(
+        default_factory=lambda: float(os.getenv("HIGH_CONFIDENCE_THRESHOLD", "0.80"))
+    )
+    high_entropy_threshold: float = field(
+        default_factory=lambda: float(os.getenv("HIGH_ENTROPY_THRESHOLD", "0.85"))
+    )
+    high_margin_threshold: float = field(
+        default_factory=lambda: float(os.getenv("HIGH_MARGIN_THRESHOLD", "0.45"))
+    )
     confidence_threshold: float = field(
-        default_factory=lambda: float(os.getenv("CONFIDENCE_THRESHOLD", "0.60"))
+        default_factory=lambda: float(os.getenv("CONFIDENCE_THRESHOLD", "0.45"))
     )
     entropy_threshold: float = field(
-        default_factory=lambda: float(os.getenv("ENTROPY_THRESHOLD", "1.60"))
+        default_factory=lambda: float(os.getenv("ENTROPY_THRESHOLD", "1.80"))
     )
     min_margin_threshold: float = field(
         default_factory=lambda: float(os.getenv("MIN_MARGIN_THRESHOLD", "0.10"))
+    )
+    ood_min_logit_gap_mean: float = field(
+        default_factory=lambda: float(os.getenv("OOD_MIN_LOGIT_GAP_MEAN", "3.20"))
+    )
+    ood_max_entropy: float = field(
+        default_factory=lambda: float(os.getenv("OOD_MAX_ENTROPY", "2.30"))
+    )
+    species_mismatch_max_prob: float = field(
+        default_factory=lambda: float(os.getenv("SPECIES_MISMATCH_MAX_PROB", "0.70"))
     )
     top_k_predictions: int = field(
         default_factory=lambda: int(os.getenv("TOP_K_PREDICTIONS", "3"))
