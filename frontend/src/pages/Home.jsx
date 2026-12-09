@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -21,6 +21,7 @@ const HERO_SAMPLES = [
   {
     id: 'healthy',
     src: '/assets/images/healthy_leaf.png',
+    webpSrc: '/assets/images/healthy_leaf.webp',
     title: 'Healthy Foliage',
     shortLabel: 'Healthy',
     species: 'Tomato Reference',
@@ -30,6 +31,7 @@ const HERO_SAMPLES = [
   {
     id: 'early-blight',
     src: '/assets/images/tomato_early_blight.png',
+    webpSrc: '/assets/images/tomato_early_blight.webp',
     title: 'Early Blight',
     shortLabel: 'Early Blight',
     species: 'Tomato (Alternaria solani)',
@@ -39,6 +41,7 @@ const HERO_SAMPLES = [
   {
     id: 'common-rust',
     src: '/assets/images/corn_rust.png',
+    webpSrc: '/assets/images/corn_rust.webp',
     title: 'Common Rust',
     shortLabel: 'Common Rust',
     species: 'Corn (Puccinia sorghi)',
@@ -48,6 +51,7 @@ const HERO_SAMPLES = [
   {
     id: 'late-blight',
     src: '/assets/images/potato_late_blight.png',
+    webpSrc: '/assets/images/potato_late_blight.webp',
     title: 'Late Blight',
     shortLabel: 'Late Blight',
     species: 'Potato (P. infestans)',
@@ -140,10 +144,42 @@ const FAQ_ITEMS = [
 export function Home({ healthState }) {
   const { health, loading: healthLoading } = healthState || {};
   const [activeSampleIdx, setActiveSampleIdx] = useState(0);
+  const touchStartX = useRef(null);
 
   const activeSample = HERO_SAMPLES[activeSampleIdx] || HERO_SAMPLES[0];
   const diseaseCount = DISEASE_CATALOG.filter((d) => !d.isHealthy).length;
   const healthyCount = DISEASE_CATALOG.filter((d) => d.isHealthy).length;
+
+  const handleStageTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleStageTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== 'number') {
+      touchStartX.current = null;
+      return;
+    }
+    const deltaX = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(deltaX) < 36) return;
+    setActiveSampleIdx((prev) =>
+      deltaX < 0
+        ? (prev + 1) % HERO_SAMPLES.length
+        : (prev - 1 + HERO_SAMPLES.length) % HERO_SAMPLES.length
+    );
+  };
+
+  const handleStageKeyDown = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setActiveSampleIdx((prev) => (prev + 1) % HERO_SAMPLES.length);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setActiveSampleIdx((prev) => (prev - 1 + HERO_SAMPLES.length) % HERO_SAMPLES.length);
+    }
+  };
 
   return (
     <main id="main-content" className="page-enter">
@@ -216,14 +252,30 @@ export function Home({ healthState }) {
               style={{ '--stagger-delay': '190ms' }}
               aria-label="Representative crop leaf reference photographs"
             >
-              <div className="apple-specimen-viewport">
+              <div
+                className="apple-specimen-viewport"
+                onTouchStart={handleStageTouchStart}
+                onTouchEnd={handleStageTouchEnd}
+                onKeyDown={handleStageKeyDown}
+              >
                 {HERO_SAMPLES.map((sample, idx) => (
                   <div
                     key={sample.id}
                     className={`apple-specimen-slide${idx === activeSampleIdx ? ' active' : ''}`}
                     aria-hidden={idx !== activeSampleIdx}
                   >
-                    <img src={sample.src} alt={`${sample.species} — ${sample.title}`} />
+                    <picture>
+                      <source srcSet={sample.webpSrc} type="image/webp" />
+                      <img
+                        src={sample.src}
+                        alt={`${sample.species} — ${sample.title}`}
+                        width="768"
+                        height="576"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={idx === 0 ? 'high' : 'low'}
+                      />
+                    </picture>
                   </div>
                 ))}
 
@@ -248,7 +300,19 @@ export function Home({ healthState }) {
                     className={`apple-specimen-tab${idx === activeSampleIdx ? ' active' : ''}`}
                     onClick={() => setActiveSampleIdx(idx)}
                   >
-                    <img src={sample.src} alt="" className="apple-specimen-thumb" aria-hidden="true" />
+                    <picture>
+                      <source srcSet={sample.webpSrc} type="image/webp" />
+                      <img
+                        src={sample.src}
+                        alt=""
+                        width="68"
+                        height="48"
+                        loading="lazy"
+                        decoding="async"
+                        className="apple-specimen-thumb"
+                        aria-hidden="true"
+                      />
+                    </picture>
                     <span>{sample.shortLabel}</span>
                   </button>
                 ))}

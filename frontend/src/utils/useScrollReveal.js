@@ -7,11 +7,37 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Shared singleton observer pool keyed by threshold+rootMargin so mobile doesn't spawn 15 observers
+const observerPool = new Map();
+const callbackMap = new WeakMap();
+
+function getSharedObserver(threshold, rootMargin) {
+  const key = `${threshold}|${rootMargin}`;
+  if (observerPool.has(key)) {
+    return observerPool.get(key);
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          const cb = callbackMap.get(entry.target);
+          if (cb) cb();
+          observer.unobserve(entry.target);
+          callbackMap.delete(entry.target);
+        }
+      }
+    },
+    { threshold, rootMargin }
+  );
+  observerPool.set(key, observer);
+  return observer;
+}
+
 /**
- * Lightweight IntersectionObserver scroll-reveal hook inspired by Apple's crisp reveal choreography.
- * Safely defaults to visible when IntersectionObserver is unavailable (SSR / JSDOM tests) or reduced motion is enabled.
+ * Lightweight shared IntersectionObserver scroll-reveal hook for smooth 60fps mobile/desktop choreography.
+ * Safely defaults to visible when IntersectionObserver is unavailable (SSR / JSDOM) or reduced motion is active.
  */
-export function useScrollReveal({ threshold = 0.12, rootMargin = '0px 0px -36px 0px', once = true } = {}) {
+export function useScrollReveal({ threshold = 0.08, rootMargin = '0px 0px -24px 0px' } = {}) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver !== 'function') {
@@ -21,7 +47,7 @@ export function useScrollReveal({ threshold = 0.12, rootMargin = '0px 0px -36px 
   });
 
   useEffect(() => {
-    if (visible && once) return undefined;
+    if (visible) return undefined;
     if (typeof IntersectionObserver !== 'function' || prefersReducedMotion()) {
       setVisible(true);
       return undefined;
@@ -30,23 +56,15 @@ export function useScrollReveal({ threshold = 0.12, rootMargin = '0px 0px -36px 
     const node = ref.current;
     if (!node) return undefined;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            if (once) observer.unobserve(entry.target);
-          } else if (!once) {
-            setVisible(false);
-          }
-        }
-      },
-      { threshold, rootMargin }
-    );
-
+    const observer = getSharedObserver(threshold, rootMargin);
+    callbackMap.set(node, () => setVisible(true));
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [threshold, rootMargin, once, visible]);
+
+    return () => {
+      observer.unobserve(node);
+      callbackMap.delete(node);
+    };
+  }, [threshold, rootMargin, visible]);
 
   return [ref, visible];
 }

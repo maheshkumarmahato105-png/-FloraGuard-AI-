@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { Home } from '../pages/Home';
 
 describe('Apple-inspired Landing Page & Interactive Specimen Stage', () => {
-  it('switches active hero specimen cleanly when tabs are clicked and renders honest benchmarks', async () => {
+  it('switches active hero specimen cleanly via click and touch swipe and renders honest benchmarks', async () => {
     const user = userEvent.setup();
-    render(
+    const { container } = render(
       <MemoryRouter>
         <Home healthState={{ health: { model_ready: true }, loading: false }} />
       </MemoryRouter>
@@ -17,8 +17,18 @@ describe('Apple-inspired Landing Page & Interactive Specimen Stage', () => {
       screen.getByRole('heading', { name: /Healthy Plants Start With Early Detection\./i })
     ).toBeInTheDocument();
 
+    // WebP <source> companion present for fast LCP
+    const webpSources = container.querySelectorAll('source[type="image/webp"]');
+    expect(webpSources.length).toBeGreaterThanOrEqual(4);
+
     // Initial HUD shows Healthy Foliage
     expect(screen.getByText(/Healthy Foliage · Tomato Reference/i)).toBeInTheDocument();
+
+    // Touch swipe left advances to Early Blight cleanly
+    const viewport = container.querySelector('.apple-specimen-viewport');
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 220 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 140 }] });
+    expect(screen.getByText(/Early Blight · Tomato \(Alternaria solani\)/i)).toBeInTheDocument();
 
     // Switch to Late Blight specimen tab
     const lateBlightTab = screen.getByRole('tab', { name: /Late Blight/i });

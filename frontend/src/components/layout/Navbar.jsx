@@ -142,35 +142,41 @@ export function Navbar({ health, loading, onRefreshHealth }) {
         id="mobile-nav-drawer"
         className={`mobile-drawer${mobileMenuOpen ? ' open' : ''}`}
         aria-label="Mobile navigation menu"
+        aria-hidden={!mobileMenuOpen}
       >
-        {PRIMARY_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        <div className="mobile-drawer-inner">
+          {PRIMARY_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
           <NavLink
-            key={to}
-            to={to}
-            end={end}
+            to="/history"
+            tabIndex={mobileMenuOpen ? 0 : -1}
             className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
             onClick={() => setMobileMenuOpen(false)}
           >
-            <Icon size={16} aria-hidden="true" />
-            <span>{label}</span>
+            <HistoryIcon size={16} aria-hidden="true" />
+            <span>Scan History</span>
           </NavLink>
-        ))}
-        <NavLink
-          to="/history"
-          className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <HistoryIcon size={16} aria-hidden="true" />
-          <span>Scan History</span>
-        </NavLink>
-        <NavLink
-          to="/settings"
-          className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <SettingsIcon size={16} aria-hidden="true" />
-          <span>Settings</span>
-        </NavLink>
+          <NavLink
+            to="/settings"
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            className={({ isActive }) => `nav-link-pill${isActive ? ' active' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <SettingsIcon size={16} aria-hidden="true" />
+            <span>Settings</span>
+          </NavLink>
+        </div>
       </nav>
     </header>
   );

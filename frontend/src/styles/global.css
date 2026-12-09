@@ -46,6 +46,14 @@ svg {
   display: block;
 }
 
+a,
+button,
+summary,
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -514,6 +522,27 @@ button:disabled {
 
   .btn-sm {
     min-height: 38px;
+  }
+
+  /* Tighter mobile animation timing & shorter travel for crisp 60fps scrolling */
+  [data-reveal] {
+    transition-duration: 440ms;
+    transition-delay: 0ms !important;
+  }
+
+  [data-reveal='hidden'] {
+    transform: translateY(12px);
+  }
+
+  .hero-stagger {
+    animation-duration: 480ms;
+  }
+}
+
+@media (hover: none) {
+  .card-interactive:hover,
+  .btn:hover:not(:disabled) {
+    transform: none;
   }
 }
 
